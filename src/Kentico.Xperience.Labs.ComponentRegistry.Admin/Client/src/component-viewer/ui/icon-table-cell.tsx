@@ -1,8 +1,8 @@
-import React from 'react';
-import { ComponentIcon } from './component-icon';
-import { TableCell, TableHead } from './table';
+import React from "react";
+import { ComponentIcon } from "./component-icon";
+import { TableCell, TableHead } from "./table";
 
-const iconColumnClass = 'w-16 px-2 text-center';
+const iconColumnClass = "w-16 px-2 text-center";
 
 interface IconTableCellProps {
   readonly iconClass?: string;

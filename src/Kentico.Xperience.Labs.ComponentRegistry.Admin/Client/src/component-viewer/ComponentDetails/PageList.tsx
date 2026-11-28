@@ -1,9 +1,9 @@
-import React, { useMemo, useState } from 'react';
-import { ChevronDown, Search } from 'lucide-react';
-import { PageListItem } from './PageListItem';
-import { PageUsageDto } from './types';
-import { Input } from '../ui/input';
-import { Callout } from '../ui/callout';
+import React, { useMemo, useState } from "react";
+import { ChevronDown, Search } from "lucide-react";
+import { PageListItem } from "./PageListItem";
+import type { PageUsageDto } from "./types";
+import { Input } from "../ui/input";
+import { Callout } from "../ui/callout";
 
 interface PageListProps {
   pages: PageUsageDto[];
@@ -18,13 +18,16 @@ export const PageList: React.FC<PageListProps> = ({
   inspectedComponentType,
   inspectedComponentTypeName,
 }) => {
-  const [searchTerm, setSearchTerm] = useState('');
-  const [selectedContentType, setSelectedContentType] = useState('');
+  const [searchTerm, setSearchTerm] = useState("");
+  const [selectedContentType, setSelectedContentType] = useState("");
 
   const contentTypeOptions = useMemo(
     () =>
-      [...new Set(pages.map((page) => page.contentTypeDisplayName).filter(Boolean))]
-        .sort((a, b) => a.localeCompare(b)),
+      [
+        ...new Set(
+          pages.map((page) => page.contentTypeDisplayName).filter(Boolean),
+        ),
+      ].sort((a, b) => a.localeCompare(b)),
     [pages],
   );
 
@@ -32,9 +35,11 @@ export const PageList: React.FC<PageListProps> = ({
     const normalizedSearch = searchTerm.trim().toLowerCase();
 
     return pages.filter((page) => {
-      const matchesSearch = !normalizedSearch ||
+      const matchesSearch =
+        !normalizedSearch ||
         page.pageName.toLowerCase().includes(normalizedSearch);
-      const matchesContentType = !selectedContentType ||
+      const matchesContentType =
+        !selectedContentType ||
         page.contentTypeDisplayName === selectedContentType;
 
       return matchesSearch && matchesContentType;
@@ -44,9 +49,7 @@ export const PageList: React.FC<PageListProps> = ({
   if (pages.length === 0) {
     return (
       <Callout type="info">
-        <p>
-          No pages are using this component.
-        </p>
+        <p>No pages are using this component.</p>
       </Callout>
     );
   }
@@ -64,14 +67,18 @@ export const PageList: React.FC<PageListProps> = ({
               type="text"
               placeholder="Search pages by name..."
               value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
+              onChange={(e) => {
+                setSearchTerm(e.target.value);
+              }}
               className="w-full pl-9 pr-3 text-sm"
             />
           </div>
           <div className="xp-input-wrapper relative min-w-48 sm:w-64">
             <select
               value={selectedContentType}
-              onChange={(e) => setSelectedContentType(e.target.value)}
+              onChange={(e) => {
+                setSelectedContentType(e.target.value);
+              }}
               className="xp-input appearance-none pr-10 text-sm"
               aria-label="Filter by content type"
             >
@@ -96,9 +103,7 @@ export const PageList: React.FC<PageListProps> = ({
       </h3>
       <div className="space-y-2">
         {filteredPages.length === 0 ? (
-          <Callout type="info">
-            No pages match the selected filters.
-          </Callout>
+          <Callout type="info">No pages match the selected filters.</Callout>
         ) : (
           filteredPages.map((page) => (
             <PageListItem

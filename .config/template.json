@@ -1,0 +1,42 @@
+{
+  "template": "Kentico/repo-template-xperience",
+  "version": "v1.2.0",
+  "commit": "a98c1edd4e4fb4b5ec3704c15dbb3a26d1484cfc",
+  "setup": {
+    "family": "Labs",
+    "name": "ComponentRegistry",
+    "displayName": "Component Registry",
+    "example": false,
+    "noAdmin": false,
+    "gitHubOrg": "Kentico",
+    "repoSlug": "xperience-by-kentico-component-registry",
+    "author": null
+  },
+  "skipped": [
+    {
+      "release": "v1.2.0",
+      "change": "Placeholder sample code: CustomTemplate admin page, CustomLayoutTemplate client component, ServiceCollectionExtensions and its test, custom-template e2e spec",
+      "reason": "Replaced by this library's own admin application, services, tests, and component-registry e2e spec"
+    },
+    {
+      "release": "v1.2.0",
+      "change": "tests/e2e/screenshots/live-site.screenshots.ts (live-site-home.png capture)",
+      "reason": "README shows only the admin UI; the full-page DancingGoat capture was 4 MB and unused"
+    },
+    {
+      "release": "v1.2.0",
+      "change": ".github/ISSUE_TEMPLATE/bug_report.md",
+      "reason": "This repository's environment fields (.NET SDK, Xperience version, database) fit library bug reports better"
+    },
+    {
+      "release": "v1.2.0",
+      "change": ".gitignore no longer ignores .agent-resources/",
+      "reason": "Planning docs stay local in this repository"
+    },
+    {
+      "release": "v1.2.0",
+      "change": ".mcp.json drops the chrome-devtools MCP server",
+      "reason": "Kept, with the DancingGoat Component Registry MCP server, for visual validation of Page Builder pages"
+    }
+  ]
+}

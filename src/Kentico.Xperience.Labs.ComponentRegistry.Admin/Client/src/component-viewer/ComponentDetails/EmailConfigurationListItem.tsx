@@ -1,7 +1,7 @@
-import React, { useState } from 'react';
-import { ChevronDown } from 'lucide-react';
-import { LanguageVariantList } from './LanguageVariantList';
-import { EmailConfigurationUsageDto } from './types';
+import React, { useState } from "react";
+import { ChevronDown } from "lucide-react";
+import { LanguageVariantList } from "./LanguageVariantList";
+import type { EmailConfigurationUsageDto } from "./types";
 
 interface EmailConfigurationListItemProps {
   emailConfiguration: EmailConfigurationUsageDto;
@@ -23,7 +23,9 @@ export const EmailConfigurationListItem: React.FC<
   return (
     <div className="border border-slate-300 rounded-lg overflow-hidden bg-white">
       <button
-        onClick={() => setExpanded(!expanded)}
+        onClick={() => {
+          setExpanded(!expanded);
+        }}
         className="w-full px-4 py-3 flex items-center justify-between hover:bg-slate-50 transition-colors text-left"
       >
         <div className="flex-1">
@@ -40,7 +42,7 @@ export const EmailConfigurationListItem: React.FC<
         <ChevronDown
           size={20}
           className={`text-slate-600 transition-transform flex-shrink-0 ml-2 ${
-            expanded ? '' : '-rotate-90'
+            expanded ? "" : "-rotate-90"
           }`}
         />
       </button>

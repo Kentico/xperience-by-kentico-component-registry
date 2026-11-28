@@ -1,181 +1,157 @@
 # Contributing Setup
 
+How to set up, develop, test, and release the Component Registry libraries locally.
+
 ## Required Software
 
 The requirements to setup, develop, and build this project are listed below.
 
 ### .NET Runtime
 
-.NET SDK 10.0 or newer
+The exact .NET SDK version in `global.json`
 
 - <https://dotnet.microsoft.com/en-us/download/dotnet/10.0>
-- See `global.json` file for specific SDK requirements
+- The version is pinned (`rollForward: disable`) because the committed NuGet lock files depend on it. To move to a newer SDK, change `global.json` and run `dotnet restore --force-evaluate`, then commit both.
+- Central package transitive pinning is enabled only for `examples/` and `tests/`, so security pins apply to projects run here without adding transitive dependencies to published libraries in `src/`. Their lock files still record the resolved dependencies.
 
 ### Node.js Runtime
 
 - [Node.js](https://nodejs.org/en/download) LTS or newer
 - [NVM for Windows](https://github.com/coreybutler/nvm-windows) or [NVM for macOS](https://github.com/nvm-sh/nvm) to manage multiple installed versions of Node.js
-- See `engines` in the solution `package.json` for specific version requirements
+- See `engines` in `src/Kentico.Xperience.Labs.ComponentRegistry.Admin/Client/package.json` for specific version requirements
 
-### Local services
+### GitHub CLI
 
-- SQL Server 2019 or newer (SQL Server 2022 for the optional container).
-- [Aspire CLI](https://aspire.dev/get-started/install-cli/) 13.6 or newer. The AppHost
-  SDK and integration versions are pinned in source; the CLI alone is not enough.
-- Docker Desktop with Linux containers for managed SQL/Mailpit containers.
-- [Mailpit](https://mailpit.axllent.org/) for local system email capture.
-- Chromium installed by Playwright for E2E tests.
+- [GitHub CLI](https://cli.github.com/), authenticated with access to the repository; used by repository checks and the `create-pull-request` and `update-template` skills
+
+#### Minimum package age
+
+Each npm folder's `.npmrc` sets `min-release-age=3`: npm resolves only versions published at least 3 days ago, so a compromised or broken release is usually caught and pulled first. Dependabot version updates wait the same 3 days (`cooldown` in `.github/dependabot.yml`).
+
+Dependabot security updates skip both, so a merged security fix can lock a version newer than 3 days. `npm ci` and `npm install` still work. `npm update`, or an install that re-resolves that package, fails with `notarget`. Wait until the version is 3 days old, or add the package to `min-release-age-exclude` in that `.npmrc` and remove it again once it is.
+
+The admin client `.npmrc` excludes `@kentico/*` permanently: those versions change only through the `update-xperience` skill, which takes a new Xperience release on the day it ships (Dependabot ignores them).
+
+### Database
+
+SQL Server 2019 or newer compatible database
+
+- [SQL Server Linux](https://learn.microsoft.com/en-us/sql/linux/install-upgrade/setup?view=sql-server-ver15)
+
+### Email
+
+[Mailpit](https://mailpit.axllent.org) catches DancingGoat's emails on `localhost:1025` (SMTP), with the inbox at <http://localhost:8025>. One container serves every project on the machine:
+
+```powershell
+docker run -d --name mailpit --restart unless-stopped -p 1025:1025 -p 8025:8025 axllent/mailpit
+```
 
 ## Sample Project
 
 ### Database Setup
 
-The checked-in sample is generated from Xperience 31.9.2. It already references the
-Component Registry libraries and enables Management API/MCP only in Development.
-No template generation or repo-template setup scripts are needed.
-
-If you already have a populated database, keep its connection string and matching
-`CMSHashStringSalt`. Do not recreate it or replace its salt. Set machine-specific
-values with `dotnet user-secrets set --project examples\DancingGoat <key> <value>`.
-Never commit a real password or license; checked-in local development settings are
-not deployment credentials.
-
-For a **new** database, use the sample's own dbmanager tool, following the official
-[database installation guidance](https://docs.kentico.com/documentation/developers-and-admins/installation#create-the-project-database).
-Run this in a PowerShell session after setting `XPERIENCE_SQL_SERVER` (for example
-`localhost,1433`), `XPERIENCE_SQL_PASSWORD`, `XPERIENCE_ADMIN_PASSWORD`, and
-`XPERIENCE_LICENSE_FILE` to your chosen server, SQL `sa` password, new test admin
-password, and license file path. Use a license valid for `localhost`.
+Running the sample project requires an Xperience by Kentico database. AI agents can do the whole local setup (SQL Server, database, dependencies, verification) with the `setup-local` skill. To create the database by hand, run from the repository root:
 
 ```powershell
-Push-Location examples\DancingGoat
-dotnet tool restore
-if ($LASTEXITCODE -ne 0) { throw 'Tool restore failed.' }
-$settingsPath = Join-Path $PWD 'appsettings.json'
-$original = [IO.File]::ReadAllText($settingsPath)
-try {
-    dotnet kentico-xperience-dbmanager `
-        --server-name $env:XPERIENCE_SQL_SERVER `
-        --database-name 'xperience-by-kentico-component-registry' `
-        --username sa --password $env:XPERIENCE_SQL_PASSWORD `
-        --admin-password $env:XPERIENCE_ADMIN_PASSWORD `
-        --sample-website-domain 'localhost:18319' `
-        --sample-email-service-domain 'localhost:18319' `
-        --license-file $env:XPERIENCE_LICENSE_FILE
-    if ($LASTEXITCODE -ne 0) { throw 'Database creation failed.' }
-    $settings = Get-Content $settingsPath -Raw | ConvertFrom-Json
-    dotnet user-secrets set 'ConnectionStrings:CMSConnectionString' $settings.ConnectionStrings.CMSConnectionString
-    if ($LASTEXITCODE -ne 0) { throw 'Saving connection string failed.' }
-    dotnet user-secrets set 'CMSHashStringSalt' $settings.CMSHashStringSalt
-    if ($LASTEXITCODE -ne 0) { throw 'Saving salt failed; retain the generated salt securely before closing this session.' }
-}
-finally {
-    [IO.File]::WriteAllText($settingsPath, $original)
-    Pop-Location
-}
+./scripts/Initialize-Database.ps1
 ```
 
-Dbmanager generates the salt; the commands move both values into user secrets and
-restore the tracked settings. If saving secrets fails, `$settings` retains the
-generated values in that session for recovery. Never pass
-`--recreate-existing-database` without explicitly choosing to destroy that database.
-For Windows authentication or a non-`sa` login, use the dbmanager options documented
-by `dotnet kentico-xperience-dbmanager --help` from the sample directory.
+- Server, database (`xperience-by-kentico-component-registry`), and SQL login come from `ConnectionStrings` in `examples/DancingGoat/appsettings.json`. The default targets a Docker SQL Server on `localhost,1433` with the `sa` login; for a locally installed SQL Server pass `-ServerName` (and `-Username ""` for Windows authentication).
+- The `administrator` account password is `Pass@12345`. It is the repository's password, chosen at repository setup: the CI repository commits its hash, and the e2e tests sign in with it.
+- Pass `-LicenseFile <path>` (or set `XPERIENCE_LICENSE_FILE`) to install your Xperience license. Without it, add the license when you first sign in to the administration.
+- `-Recreate` drops and recreates an existing database.
+- DancingGoat must be built first (`dotnet build`): the script runs DancingGoat's Xperience CLI.
+- The script runs [`kentico-xperience-dbmanager`](https://docs.kentico.com/documentation/developers-and-admins/installation#create-the-project-database), then moves the connection string it writes into DancingGoat user secrets and restores `examples/DancingGoat/appsettings.json`, so there is nothing to commit. `-SaveTo` changes this (`Salt`, `AppSettings`, `None`); see the script's help.
+- Macros are signed with the `CMSHashStringSalt` committed in `appsettings.json`. Every machine shares it, so the CI repository's macro signatures stay valid; do not change it.
+- The script then restores the [Continuous Integration](https://docs.kentico.com/documentation/developers-and-admins/ci-cd/continuous-integration) repository (below) and enables CI.
 
-Without a license, database installation is possible but live-site E2E tests and
-custom administration applications cannot be verified. Add the license through
-administration before running the full suite. The command sets the sample channel
-domains. For other channels on a new database, set website
-channel domains and email channel service domains to `localhost:18319` (no scheme)
-in administration or using the configured Management MCP; do not change shared
-database domains without agreement.
+### Continuous Integration repository
+
+`examples/DancingGoat/App_Data/CIRepository` holds DancingGoat's objects and content (content types, pages, email templates, channels, and anything the library adds) as XML files, committed with the code. With CI enabled, every change made in the administration is written there.
+
+- Commit repository changes that belong with your code change. To discard others: `git restore` (and `git clean` for new files) in the folder, then `dotnet run --project examples/DancingGoat -- --kxp-ci-restore`.
+- After pulling repository changes from others: `dotnet run --project examples/DancingGoat -- --kxp-ci-restore`.
+- Settings keys are excluded (`repository.config`). Users are included: the `administrator` password is the repository's, and changing it locally changes the repository.
+- The CI `e2e` job restores the repository into a new database and runs the tests against it.
+- Windows: some paths are long; enable `git config --global core.longpaths true`.
 
 ### Run with Aspire
 
-From the root:
+[Aspire](https://aspire.dev) starts everything together: DancingGoat and the admin client dev server (Proxy mode), with a link to the Mailpit inbox. Install the [Aspire CLI](https://aspire.dev/get-started/install-cli/), then from the repository root:
 
 ```powershell
-dotnet restore --locked-mode
 aspire run
 ```
 
-The dashboard links DancingGoat (`http://localhost:18319`), administration (`/admin`),
-and the Mailpit inbox. Aspire also installs npm dependencies and starts the admin
-client dev server in `src\Kentico.Xperience.Labs.ComponentRegistry.Admin\Client`
-(port 3045), matching the sample's existing Development Proxy settings. No shared
-services are stopped or recreated.
-
-By default SQL uses DancingGoat's existing connection string/user secrets. Mailpit
-is an **external**, machine-wide service on SMTP 1025 and UI 8025. If those ports
-are unused, start your own Mailpit once:
+The dashboard links the live site and the administration. By default DancingGoat uses the database from `scripts/Initialize-Database.ps1`. To use a SQL Server container instead (Docker required; the database is created on first run), set `Sql:UseExistingServer` to `false` in `examples/AppHost` user secrets:
 
 ```powershell
-docker run -d --name mailpit --restart unless-stopped `
-    -p 127.0.0.1:1025:1025 -p 127.0.0.1:8025:8025 axllent/mailpit:v1.31.6
+dotnet user-secrets set "Sql:UseExistingServer" false --project examples/AppHost
 ```
 
-Do not replace a container or listener owned by another project. To use a per-run
-Mailpit instead, set `Mail:UseExistingServer` to `false` in **AppHost** user secrets;
-Aspire injects its dynamic SMTP endpoint into the sample's existing
-`SystemSmtpOptions`. This captures system email only: channel email configuration
-and sample application logic remain unchanged.
+Set `XPERIENCE_LICENSE_FILE` before `aspire run` to install the license into a new container database.
 
-To opt into an Aspire-managed SQL Server:
+By default DancingGoat sends emails to the machine-wide Mailpit from [Email](#email), and the dashboard shows it as unhealthy when it isn't running. To start a Mailpit container for the run instead, set `Mail:UseExistingServer` to `false`:
 
 ```powershell
-dotnet user-secrets set --project examples\AppHost 'Sql:UseExistingServer' 'false'
-dotnet user-secrets set --project examples\AppHost 'Parameters:sql-password' '<strong local SQL password>'
+dotnet user-secrets set "Mail:UseExistingServer" false --project examples/AppHost
 ```
 
-Start `aspire run`; SQL listens on `127.0.0.1,14333` with a persistent data volume.
-For first-time setup, stop DancingGoat in the dashboard if it is reporting a missing
-database, run the database creation commands above with
-`XPERIENCE_SQL_SERVER=127.0.0.1,14333` and the same SQL password, then restart
-DancingGoat. Aspire supplies the connection string, but the sample still needs its
-matching generated salt in user secrets. There is deliberately no automatic
-schema creation, update, or destructive recreation. Keep the SQL password stable
-for the persistent volume; Aspire shutdown leaves this persistent container intact.
-Set `Sql:UseExistingServer` back to `true` to return to your existing SQL setup.
+The root `.mcp.json` registers the Aspire MCP server (`aspire agent mcp`), so AI agents can list resources, read logs, and restart them. `aspire agent init` can also install Aspire's agent skills; note that it adds Aspire telemetry hooks to your global agent settings unless `ASPIRE_CLI_TELEMETRY_OPTOUT=true` is set.
 
-Plain `aspire run` does not watch C# edits; use
-`aspire resource dancinggoat rebuild`. For a user testing alongside you:
+In Development, DancingGoat also hosts this repository's Component Registry MCP server at `http://localhost:18319/mcp`, registered in the root `.mcp.json` as `DancingGoat`.
+
+### End-to-end tests
+
+Playwright tests for the live site and the administration live in `tests/e2e`; they need a licensed database. See [`tests/e2e/README.md`](../tests/e2e/README.md).
+
+## Custom object types
+
+A library that stores data in custom [object types](https://docs.kentico.com/documentation/developers-and-admins/customization/object-types) ships their generated `*Info` classes. Sites that install it must not generate the same classes again: the copies would register the same object types a second time.
+
+The code generator (`--kxp-codegen --type Classes`) skips every class whose **module** code name starts with `CMS` (any case, no dot needed), unless `CMSDevelopmentMode` is `true`. So:
+
+- Put the library's classes in a module whose code name starts with `CMS.`. The library creates the module and classes in code (an installer that runs at startup).
+- Class code names do not affect this filter. Never start them with `CMS`.
+- A `CMS` module is a system module: read-only in the administration, and its classes are hidden outside development mode. Manage the data through the library's own UI or API.
+- Keep the module code name once released: the installer finds the existing module by it.
+
+### Names
+
+<!-- Setup: keep only the row for this repository's family. -->
+
+| Family | Module code name | Module display name | Class code names |
+| --- | --- | --- | --- |
+| Kentico | `CMS.Integration.ComponentRegistry` | `Kentico Integration - Component Registry` | `KenticoComponentRegistry.<Entity>` |
+| Labs | `CMS.Labs.ComponentRegistry` | `Kentico Labs - Component Registry` | `KenticoLabsComponentRegistry.<Entity>` |
+| Community | `CMS.XperienceCommunity.ComponentRegistry` | `Xperience Community - Component Registry` | `XperienceCommunityComponentRegistry.<Entity>` |
+
+The class code name sets the object type (the code name in lowercase) and the table (`KenticoComponentRegistry_<Entity>`). One class namespace per library keeps `--include` exact.
+
+### Generate the library's classes
+
+Stop DancingGoat first (`dotnet run` builds it), then from the repository root:
 
 ```powershell
-$env:features__defaultWatchEnabled = 'true'
-aspire run
+./scripts/Update-ObjectTypeClasses.ps1
 ```
 
-The watcher owns builds/output; inspect resource logs rather than launching a
-second build. Keep watch preferences out of committed Aspire settings.
-`aspire agent init` is optional and can change global agent settings/telemetry
-hooks; it is not part of repository setup.
-
-Without Aspire, run `npm ci` (when needed) and `npm start` in the Admin Client
-directory, alongside `dotnet run --project examples\DancingGoat` from the root.
-The local Management API configuration and MCP port/secret are unchanged.
-
-### Tests and CI
+The script runs DancingGoat's code generator in development mode:
 
 ```powershell
-dotnet build examples\AppHost\AppHost.csproj --configuration Debug --no-restore
-dotnet test tests\Kentico.Xperience.Labs.ComponentRegistry.Tests --configuration Debug --no-restore
-dotnet format --no-restore --verify-no-changes
+dotnet run -- --kxp-codegen --type Classes --include "KenticoComponentRegistry.*" --namespace "Kentico.Xperience.Labs.ComponentRegistry" --location "../../src/Kentico.Xperience.Labs.ComponentRegistry/Classes/{name}" --with-provider-class False --skip-confirmation
 ```
 
-Do not run local Release builds: the Admin project invokes `npm ci` and a production
-client build. Existing CI continues to validate Release builds and unit tests.
-See [E2E instructions](../tests/e2e/README.md) for Playwright installation,
-credentials, type checking, discovery, and browser tests.
+- `--include`: required. Development mode turns off the filter for every system module, so without it the generator writes all Xperience system classes (about 150) to the library.
+- `--namespace`: required. The default C# namespace is the module code name (`CMS.Integration.ComponentRegistry`).
+- `CMSDevelopmentMode` is set for the generator process only (environment variable). Do not add it to `appsettings*.json`: DancingGoat should run like a site that installed the library.
+- `--with-provider-class False` (the default, stated explicitly): no dedicated `*InfoProvider` classes. Use the generic `IInfoProvider<TInfo>` ([database table API](https://docs.kentico.com/documentation/developers-and-admins/api/database-table-api#generic-provider-class-iinfoprovidertinfo)); customize it with `InfoProviderDecorator<TInfo>`, not a provider subclass.
+- In development mode the generator writes classes and interfaces without `partial`; the script adds it back. Running the command by hand needs the same fix.
+- Regenerating overwrites `*.generated.cs`. Put `TYPEINFO` changes in a partial class ([object type configuration](https://docs.kentico.com/documentation/developers-and-admins/customization/object-types/object-type-configuration#configure-object-types-in-a-partial-class)).
 
-CI always checks Playwright types/discovery. Browser tests use disposable SQL and
-Mailpit services and initialize a new database directly with dbmanager. They need
-the optional `XPERIENCE_LICENSE_KEY` repository secret (also a Dependabot secret
-for its PRs); forks and runs without it explicitly skip browser execution. No
-existing release secrets/pipelines are changed. Authenticated reports/traces are
-not uploaded automatically from this public repository.
+### DancingGoat's own classes
 
-The Claude `setup-local` and `update-xperience` maintenance skills document setup
-and coordinated Kentico updates without importing template automation.
+DancingGoat's content types, forms, and any object types it adds for itself are generated without development mode, into DancingGoat (see `examples/DancingGoat/AGENTS.md`), never into `src/`. Development mode does not change which content types or forms are generated. Object types for DancingGoat alone go in a module whose code name does not start with `CMS` (for example `DancingGoat.<Feature>`).
 
 ## Development Workflow
 
@@ -184,18 +160,59 @@ and coordinated Kentico updates without importing template automation.
    - `refactor/` - for restructuring of existing features
    - `fix/` - for bugfixes
 
-1. Run `dotnet format` against the `Kentico.Xperience.Labs.ComponentRegistry.slnx` solution
+1. Run `dotnet format` against the `Kentico.Xperience.Labs.ComponentRegistry` solution
 
    > use `dotnet: format` VS Code task.
+
+1. If you changed TypeScript, run `npm run format`, `npm run lint`, and `npm run typecheck` in its folder (`npm run lint:fix` fixes what it can). CI fails on unformatted or failing code.
+   - `tests/e2e`
+   - `src/Kentico.Xperience.Labs.ComponentRegistry.Admin/Client` – or use the `npm: format - admin client` and `npm: lint - admin client` VS Code tasks
 
 1. Commit changes, with a commit message preferably following the [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/#summary) convention.
 
 1. Once ready, create a PR on GitHub. The PR will need to have all comments resolved and all tests passing before it will be merged.
    - The PR should have a helpful description of the scope of changes being contributed.
-   - Include screenshots or video to reflect UX or UI updates
+   - Include screenshots or video to reflect UX or UI updates. When the UI shown in the README changes, update its screenshots with `npm run screenshots` in `tests/e2e` (see [README screenshots](../tests/e2e/README.md#readme-screenshots))
    - Indicate if new settings need to be applied when the changes are merged - locally or in other environments
-   - Use the `populate-pr-template` agent skill (`.claude/skills/populate-pr-template/SKILL.md`, works with
-     both Copilot and Claude) to fill in `.github/PULL_REQUEST_TEMPLATE.md` from git diff and CI evidence
-     instead of writing the description by hand.
+   - Use the `create-pull-request` agent skill (`.claude/skills/create-pull-request/SKILL.md`, works with
+     both Copilot and Claude) to push the branch and create or update the PR, with `.github/PULL_REQUEST_TEMPLATE.md`
+     filled from git diff and CI evidence instead of writing the description by hand.
 
 1. This repository uses `lf` line endings for text files. EditorConfig and Git enforce this on all platforms; no Git line-ending override is needed.
+
+## Merging pull requests
+
+For Kentico and Labs projects, use **Merge when ready** to add pull requests to the merge queue. The CI workflow runs for `merge_group` events, testing each queued pull request on top of `main` and the pull requests ahead of it. Community projects do not use the merge queue; the ruleset requires the CI checks before a pull request can be merged.
+
+## Repository settings
+
+Set once by a repository admin. Required for repositories in the Kentico organization; recommended for others. Check them with `./scripts/Test-RepositorySettings.ps1` (GitHub CLI authenticated as an admin; see Required Software); it exits 1 while one fails.
+
+- `.github/CODEOWNERS` has a `* @<owner>` line, and GitHub resolves the owner (no errors under the file on GitHub)
+- the owner team has the **Admin** role (**Settings** → **Collaborators and teams**)
+- no outside collaborators added directly; access goes through teams
+- **Settings** → **General** → **Automatically delete head branches**: on
+- rulesets for `main`, imported from `.github/rulesets` (**Settings** → **Rules** → **Rulesets** → **New ruleset** → **Import a ruleset**):
+  - All project types: `protect-main.json` blocks deleting `main` and force pushes, and sets pull-request requirements and allowed merge methods. Repository admins can bypass according to the policy below.
+  - Kentico integrations: `protect-main.json` requires Code Owner approval, approval of the latest push, resolved review threads, and Copilot code review. `merge-queue.json` requires **Build and Test** and **E2E Tests** (branches need not be up to date) and the squash-only merge queue. Admin bypass is pull-request-only.
+  - Labs: `protect-main.json` has no review or Copilot requirements and permits squash only. `merge-queue.json` requires the same CI checks and squash-only queue. Admins can bypass all rules.
+  - Community: `protect-main.json` has no review or Copilot requirements, permits merge, squash, or rebase, and requires the same CI checks without a merge queue. Admins can bypass all rules.
+- **Settings** → **Advanced Security**:
+  - **Dependency graph**: on, with manifests found (**Insights** → **Dependency graph**)
+  - **Dependabot alerts**: on, with the rule that dismisses low-impact alerts for development dependencies (**Dependabot auto-triage rules**)
+  - **Dependabot security updates** and **Grouped security updates**: on
+
+## Releasing
+
+The package version comes from `VersionPrefix` and `VersionSuffix` in `Directory.Build.props`. A release is that version, published from `main`.
+
+1. Set `VersionPrefix` to the new version. For a pre-release, set `VersionSuffix` to `prerelease-1` and raise the number for each further pre-release of the same version.
+1. Update the version matrix in `README.md` when the supported Xperience versions change.
+1. Merge the change to `main` through a pull request.
+1. Run the publish pipeline for `main` (below) and confirm the packages on nuget.org.
+1. Test the pre-release in a real project. When it is good, remove the `VersionSuffix` value, merge, and run the publish pipeline again for the full release.
+
+Publish pipeline (Azure DevOps):
+
+1. Run the `.azuredevops/pipelines/build-and-release.yml` pipeline for `main`. It builds, signs, packs, and after approval pushes the packages to nuget.org.
+1. After a successful full release, create the GitHub release and tag `v<version>` on the released commit, with generated release notes.

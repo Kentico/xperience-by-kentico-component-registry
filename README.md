@@ -23,19 +23,19 @@ Interested in how and why this library was created? Read the blog post [Dream an
 
 ### Screenshots
 
-![Component registry for Page Builder in Xperience administration](https://raw.githubusercontent.com/Kentico/xperience-by-kentico-component-registry/refs/heads/main/docs/images/component-registry-admin-page-builder.jpg)
+![Component registry for Page Builder in Xperience administration](https://raw.githubusercontent.com/Kentico/xperience-by-kentico-component-registry/refs/heads/main/images/screenshots/component-registry-admin-page-builder.png)
 
-![Component registry for Email Builder in Xperience administration](https://raw.githubusercontent.com/Kentico/xperience-by-kentico-component-registry/refs/heads/main/docs/images/component-registry-admin-email-builder.jpg)
+![Component registry for Email Builder in Xperience administration](https://raw.githubusercontent.com/Kentico/xperience-by-kentico-component-registry/refs/heads/main/images/screenshots/component-registry-admin-email-builder.png)
 
-![Component registry for Form Builder in Xperience administration](https://raw.githubusercontent.com/Kentico/xperience-by-kentico-component-registry/refs/heads/main/docs/images/component-registry-admin-form-builder.jpg)
+![Component registry for Form Builder in Xperience administration](https://raw.githubusercontent.com/Kentico/xperience-by-kentico-component-registry/refs/heads/main/images/screenshots/component-registry-admin-form-builder.png)
 
-![Component registry for Automation Builder in Xperience administration](https://raw.githubusercontent.com/Kentico/xperience-by-kentico-component-registry/refs/heads/main/docs/images/component-registry-admin-automation-builder.jpg)
+![Component registry for Automation Builder in Xperience administration](https://raw.githubusercontent.com/Kentico/xperience-by-kentico-component-registry/refs/heads/main/images/screenshots/component-registry-admin-automation-builder.png)
 
-![Component registry for administration UI form components in Xperience administration](https://raw.githubusercontent.com/Kentico/xperience-by-kentico-component-registry/refs/heads/main/docs/images/component-registry-admin-ui-form-components.jpg)
+![Component registry for administration UI form components in Xperience administration](https://raw.githubusercontent.com/Kentico/xperience-by-kentico-component-registry/refs/heads/main/images/screenshots/component-registry-admin-ui-form-components.png)
 
-![Structure tab of a web page in Xperience administration](https://raw.githubusercontent.com/Kentico/xperience-by-kentico-component-registry/refs/heads/main/docs/images/component-registry-admin-web-page-builder-structure.jpg)
+![Structure tab of a web page in Xperience administration](https://raw.githubusercontent.com/Kentico/xperience-by-kentico-component-registry/refs/heads/main/images/screenshots/component-registry-admin-web-page-builder-structure.png)
 
-![Structure tab of an email in Xperience administration](https://raw.githubusercontent.com/Kentico/xperience-by-kentico-component-registry/refs/heads/main/docs/images/component-registry-admin-email-builder-structure.jpg)
+![Structure tab of an email in Xperience administration](https://raw.githubusercontent.com/Kentico/xperience-by-kentico-component-registry/refs/heads/main/images/screenshots/component-registry-admin-email-builder-structure.png)
 
 ## Requirements
 
@@ -43,7 +43,8 @@ Interested in how and why this library was created? Read the blog post [Dream an
 
 | Xperience Version | Library Version | Package ID                                  |
 | ----------------- | --------------- | ------------------------------------------- |
-| >= 31.9.2         | >= 3.0.0        | `Kentico.Xperience.Labs.ComponentRegistry*` |
+| >= 31.11.0        | >= 4.0.0        | `Kentico.Xperience.Labs.ComponentRegistry*` |
+| 31.9.2 - 31.10.x  | 3.0.0           | `Kentico.Xperience.Labs.ComponentRegistry*` |
 | >= 31.9.2         | 2.0.0 (final)   | `Kentico.Xperience.ComponentRegistry*`      |
 | >= 31.2.1         | 1.0.0 - 1.0.1   | `Kentico.Xperience.ComponentRegistry*`      |
 

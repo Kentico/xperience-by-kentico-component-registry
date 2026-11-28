@@ -1,7 +1,7 @@
-import React, { useState } from 'react';
-import { ChevronDown } from 'lucide-react';
-import { LanguageVariantList } from './LanguageVariantList';
-import { PageUsageDto } from './types';
+import React, { useState } from "react";
+import { ChevronDown } from "lucide-react";
+import { LanguageVariantList } from "./LanguageVariantList";
+import type { PageUsageDto } from "./types";
 
 interface PageListItemProps {
   page: PageUsageDto;
@@ -21,22 +21,24 @@ export const PageListItem: React.FC<PageListItemProps> = ({
   return (
     <div className="border border-slate-300 rounded-lg overflow-hidden bg-white mb-3">
       <button
-        onClick={() => setVariantsExpanded(!variantsExpanded)}
+        onClick={() => {
+          setVariantsExpanded(!variantsExpanded);
+        }}
         className="w-full px-4 py-3 flex items-center justify-between hover:bg-slate-50 transition-colors text-left"
       >
         <div className="flex-1">
           <p className="text-sm font-medium text-slate-900">{page.pageName}</p>
           <p className="text-xs text-slate-600">
-            {page.channelDisplayName} • {page.pagePath} • {page.variants.length}{' '}
+            {page.channelDisplayName} • {page.pagePath} • {page.variants.length}{" "}
             variant
-            {page.variants.length !== 1 ? 's' : ''}
+            {page.variants.length !== 1 ? "s" : ""}
           </p>
         </div>
 
         <ChevronDown
           size={20}
           className={`text-slate-600 transition-transform flex-shrink-0 ml-2 ${
-            variantsExpanded ? '' : '-rotate-90'
+            variantsExpanded ? "" : "-rotate-90"
           }`}
         />
       </button>

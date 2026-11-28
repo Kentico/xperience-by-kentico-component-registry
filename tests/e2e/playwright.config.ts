@@ -11,6 +11,8 @@ const isCi = !!process.env.CI;
 export default defineConfig({
   testDir: ".",
   testIgnore: ["node_modules/**"],
+  // Sign-in can spend 60 seconds waiting for the admin shell, plus form and test steps.
+  timeout: 3 * 60_000,
   fullyParallel: true,
   forbidOnly: isCi,
   retries: isCi ? 2 : 0,
@@ -21,6 +23,7 @@ export default defineConfig({
     trace: "retain-on-failure",
     screenshot: "only-on-failure",
   },
+
   projects: [
     {
       name: "live-site",
@@ -34,12 +37,17 @@ export default defineConfig({
     },
     {
       name: "admin-tests",
-      use: { ...devices["Desktop Chrome"], storageState: adminStorageStatePath },
+      use: {
+        ...devices["Desktop Chrome"],
+        storageState: adminStorageStatePath,
+      },
       testMatch: /[\\/]admin[\\/].*\.spec\.ts/,
       dependencies: ["admin-setup"],
     },
   ],
-  // /admin is reachable even before a live-site license has been installed.
+
+  // Starts DancingGoat unless it is already running (locally). Readiness uses
+  // /admin because the live site returns 500 until a license is installed.
   webServer: {
     command: webServerCommand,
     url: `${appBaseUrl}/admin`,

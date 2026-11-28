@@ -1,9 +1,9 @@
-import { Icon, type IconName } from '@kentico/xperience-admin-components';
-import React from 'react';
+import { Icon, type IconName } from "@kentico/xperience-admin-components";
+import React from "react";
 
 // Registration attributes use legacy "icon-*" names; admin icon set uses "xp-*"
 const toIconName = (iconClass: string): IconName =>
-  iconClass.replace(/^icon-/, 'xp-') as IconName;
+  iconClass.replace(/^icon-/, "xp-") as IconName;
 
 interface ComponentIconProps {
   readonly iconClass: string;

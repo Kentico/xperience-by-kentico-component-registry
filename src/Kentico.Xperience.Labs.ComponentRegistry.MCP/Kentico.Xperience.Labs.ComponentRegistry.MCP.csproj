@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
     <PropertyGroup>
-        <Product>Xperience Component Registry MCP Tools</Product>
+        <Product>Xperience by Kentico Labs: Component Registry MCP tools</Product>
         <Title>$(Product)</Title>
         <PackageId>Kentico.Xperience.Labs.ComponentRegistry.MCP</PackageId>
         <Description>Adds MCP tools for Xperience Component Registry.</Description>

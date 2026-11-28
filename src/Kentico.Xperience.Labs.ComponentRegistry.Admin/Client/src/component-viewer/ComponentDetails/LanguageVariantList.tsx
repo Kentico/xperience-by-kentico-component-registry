@@ -1,6 +1,6 @@
-import React from 'react';
-import { LanguageVariantItem } from './LanguageVariantItem';
-import { EmailConfigurationVariantDto, PageVariantDto } from './types';
+import React from "react";
+import { LanguageVariantItem } from "./LanguageVariantItem";
+import type { EmailConfigurationVariantDto, PageVariantDto } from "./types";
 
 interface LanguageVariantListProps {
   variants: PageVariantDto[] | EmailConfigurationVariantDto[];

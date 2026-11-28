@@ -1,12 +1,12 @@
-import React, { useState } from 'react';
-import { usePageCommand } from '@kentico/xperience-admin-base';
+import React, { useState } from "react";
+import { usePageCommand } from "@kentico/xperience-admin-base";
 import {
   Card,
   CardContent,
   CardDescription,
   CardHeader,
   CardTitle,
-} from './ui/card';
+} from "./ui/card";
 import {
   Table,
   TableBody,
@@ -14,19 +14,19 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-} from './ui/table';
-import { Input } from './ui/input';
-import { IconTableCell, IconTableHead } from './ui/icon-table-cell';
-import { Callout } from './ui/callout';
-import { ChevronDown, Link, Loader } from 'lucide-react';
-import {
+} from "./ui/table";
+import { Input } from "./ui/input";
+import { IconTableCell, IconTableHead } from "./ui/icon-table-cell";
+import { Callout } from "./ui/callout";
+import { ChevronDown, Link, Loader } from "lucide-react";
+import type {
   FormComponentDto,
   FormComponentUsageDetailDto,
   FormSectionDto,
-  UsageStats,
-} from './ComponentDetails';
+} from "./ComponentDetails";
+import { UsageStats } from "./ComponentDetails";
 
-type FormBuilderComponentKind = 'component' | 'section';
+type FormBuilderComponentKind = "component" | "section";
 
 interface FormBuilderComponentViewerClientProperties {
   components: (FormComponentDto | FormSectionDto)[];
@@ -34,19 +34,21 @@ interface FormBuilderComponentViewerClientProperties {
   canViewUsages: boolean;
 }
 
-const viewConfig: Record<
-  FormBuilderComponentKind,
-  { title: string; description: string; emptyText: string }
+const viewConfig: Partial<
+  Record<
+    FormBuilderComponentKind,
+    { title: string; description: string; emptyText: string }
+  >
 > = {
   component: {
-    title: 'Form Component Types',
-    description: 'Reusable components for building forms',
-    emptyText: 'No form components registered',
+    title: "Form Component Types",
+    description: "Reusable components for building forms",
+    emptyText: "No form components registered",
   },
   section: {
-    title: 'Form Section Types',
-    description: 'Layout sections for organizing form components',
-    emptyText: 'No form sections registered',
+    title: "Form Section Types",
+    description: "Layout sections for organizing form components",
+    emptyText: "No form sections registered",
   },
 };
 
@@ -67,7 +69,7 @@ const combineForms = (
 ): CombinedFormUsage[] => {
   const normalizeFormKey = (value: string) =>
     value
-      .replace(/^BizForm\./i, '')
+      .replace(/^BizForm\./i, "")
       .trim()
       .toLowerCase();
 
@@ -93,10 +95,12 @@ const combineForms = (
 
     formsByKey.set(key, {
       key,
-      displayName: existing?.displayName || form.formDisplayName,
-      codeName: existing?.codeName || codeName,
+      displayName: existing?.displayName.length
+        ? existing.displayName
+        : form.formDisplayName,
+      codeName: existing?.codeName.length ? existing.codeName : codeName,
       tableName: existing?.tableName,
-      adminPath: form.adminPath || existing?.adminPath,
+      adminPath: form.adminPath?.length ? form.adminPath : existing?.adminPath,
       formLastModified: form.formLastModified,
       classLastModified: existing?.classLastModified,
     });
@@ -120,7 +124,7 @@ const FormComponentTableRow: React.FC<{
   const { execute: getComponentUsage } = usePageCommand<
     FormComponentUsageDetailDto,
     { componentIdentifier: string }
-  >('GetFormBuilderComponentUsage', {
+  >("GetFormBuilderComponentUsage", {
     after: (response) => {
       if (response) setUsageData(response);
       setIsLoading(false);
@@ -149,12 +153,12 @@ const FormComponentTableRow: React.FC<{
       <TableRow>
         <TableCell className="w-10">
           <button
-            onClick={handleExpandClick}
+            onClick={() => void handleExpandClick()}
             disabled={isLoading || !canViewUsages}
             title={
               !canViewUsages
-                ? 'Permission required to view component usages'
-                : ''
+                ? "Permission required to view component usages"
+                : ""
             }
             className="xp-icon-button disabled:opacity-50 disabled:cursor-not-allowed"
           >
@@ -164,7 +168,7 @@ const FormComponentTableRow: React.FC<{
               <ChevronDown
                 size={16}
                 className={`xp-icon-muted transition-transform ${
-                  expanded ? '-rotate-180' : ''
+                  expanded ? "-rotate-180" : ""
                 }`}
               />
             )}
@@ -178,7 +182,9 @@ const FormComponentTableRow: React.FC<{
           {component.name}
         </TableCell>
         <TableCell className="xp-text-muted max-w-md">
-          {component.description || (
+          {component.description?.length ? (
+            component.description
+          ) : (
             <span className="xp-muted-dash italic">No description</span>
           )}
         </TableCell>
@@ -261,7 +267,7 @@ const FormComponentTableRow: React.FC<{
                           <UsageStats
                             stats={[
                               {
-                                label: 'Total Forms',
+                                label: "Total Forms",
                                 value: combinedForms.length,
                               },
                             ]}
@@ -292,13 +298,13 @@ const FormComponentTableRow: React.FC<{
                                       )}
                                       {form.formLastModified && (
                                         <div className="xp-text-muted text-xs mt-1">
-                                          Form updated:{' '}
+                                          Form updated:{" "}
                                           {formatDate(form.formLastModified)}
                                         </div>
                                       )}
                                       {form.classLastModified && (
                                         <div className="xp-text-muted text-xs mt-1">
-                                          Form class updated:{' '}
+                                          Form class updated:{" "}
                                           {formatDate(form.classLastModified)}
                                         </div>
                                       )}
@@ -343,7 +349,7 @@ const FormComponentTableRow: React.FC<{
 export const FormBuilderComponentViewerTemplate = (
   props: FormBuilderComponentViewerClientProperties,
 ) => {
-  const [filter, setFilter] = useState('');
+  const [filter, setFilter] = useState("");
 
   const config = viewConfig[props.componentKind];
   if (!config) {
@@ -375,7 +381,9 @@ export const FormBuilderComponentViewerTemplate = (
                     type="text"
                     placeholder="Filter by identifier..."
                     value={filter}
-                    onChange={(e) => setFilter(e.target.value)}
+                    onChange={(e) => {
+                      setFilter(e.target.value);
+                    }}
                   />
                 </div>
                 {filteredComponents.length > 0 ? (

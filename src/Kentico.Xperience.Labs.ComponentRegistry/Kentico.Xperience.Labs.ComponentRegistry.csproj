@@ -1,14 +1,14 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
-    <Product>Xperience Component Registry services</Product>
+    <Product>Xperience by Kentico Labs: Component Registry</Product>
     <Title>$(Product)</Title>
     <Description>Adds services for Xperience Component Registry.</Description>
   </PropertyGroup>
 
   <ItemGroup>
     <AssemblyAttribute Include="CMS.AssemblyDiscoverableAttribute"></AssemblyAttribute>
-    <InternalsVisibleTo Include="Kentico.Xperience.Labs.ComponentRegistry.Tests" />
+    <InternalsVisibleTo Include="$(AssemblyName).Tests" />
   </ItemGroup>
 
   <ItemGroup>

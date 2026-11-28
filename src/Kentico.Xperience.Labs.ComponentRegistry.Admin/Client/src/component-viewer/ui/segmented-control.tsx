@@ -1,5 +1,5 @@
-import React from 'react';
-import { cn } from '../../lib/utils';
+import React from "react";
+import { cn } from "../../lib/utils";
 
 export interface SegmentedControlOption<T extends string> {
   readonly value: T;
@@ -26,15 +26,17 @@ export const SegmentedControl = <T extends string>({
   <div
     role="group"
     aria-label={ariaLabel}
-    className={cn('xp-segmented', className)}
+    className={cn("xp-segmented", className)}
   >
     {options.map((option) => (
       <button
         key={option.value}
         type="button"
         aria-pressed={option.value === value}
-        data-state={option.value === value ? 'active' : 'inactive'}
-        onClick={() => onChange(option.value)}
+        data-state={option.value === value ? "active" : "inactive"}
+        onClick={() => {
+          onChange(option.value);
+        }}
         className="xp-segmented-option"
       >
         {option.label}

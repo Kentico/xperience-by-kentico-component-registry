@@ -1,44 +1,44 @@
-import React, { useState } from 'react';
+import React, { useState } from "react";
 import {
   Card,
   CardContent,
   CardDescription,
   CardHeader,
   CardTitle,
-} from './ui/card';
-import { Callout } from './ui/callout';
-import { SegmentedControl } from './ui/segmented-control';
-import { BuilderNodeBox } from './BuilderStructure/BuilderNodeBox';
-import { RawJsonPanel } from './BuilderStructure/RawJsonPanel';
-import {
+} from "./ui/card";
+import { Callout } from "./ui/callout";
+import { SegmentedControl } from "./ui/segmented-control";
+import { BuilderNodeBox } from "./BuilderStructure/BuilderNodeBox";
+import { RawJsonPanel } from "./BuilderStructure/RawJsonPanel";
+import type {
   BuilderDisplayMode,
   BuilderStructureClientProperties,
   VersionStatus,
-  builderLabels,
-} from './BuilderStructure/types';
+} from "./BuilderStructure/types";
+import { builderLabels } from "./BuilderStructure/types";
 
-const versionLabels: Record<VersionStatus, string> = {
-  InitialDraft: 'Draft (never published)',
-  Draft: 'Draft',
-  Published: 'Published',
-  Unpublished: 'Unpublished',
+const versionLabels: Partial<Record<VersionStatus, string>> = {
+  InitialDraft: "Draft (never published)",
+  Draft: "Draft",
+  Published: "Published",
+  Unpublished: "Unpublished",
 };
 
 // Shared by the web page and email tabs
-const displayModeStorageKey = 'componentRegistry.builderStructure.displayMode';
+const displayModeStorageKey = "componentRegistry.builderStructure.displayMode";
 
 const displayModeOptions = [
-  { value: 'simple', label: 'Simple' },
-  { value: 'detailed', label: 'Detailed' },
+  { value: "simple", label: "Simple" },
+  { value: "detailed", label: "Detailed" },
 ] as const;
 
 const readDisplayMode = (): BuilderDisplayMode => {
   try {
-    return localStorage.getItem(displayModeStorageKey) === 'detailed'
-      ? 'detailed'
-      : 'simple';
+    return localStorage.getItem(displayModeStorageKey) === "detailed"
+      ? "detailed"
+      : "simple";
   } catch {
-    return 'simple';
+    return "simple";
   }
 };
 
@@ -61,7 +61,7 @@ export const BuilderStructureTemplate = ({
   languageName,
   structure,
 }: BuilderStructureClientProperties) => {
-  const labels = builderLabels[builder] ?? builderLabels.pageBuilder;
+  const labels = builderLabels[builder];
   const [mode, setMode] = useState<BuilderDisplayMode>(readDisplayMode);
 
   const changeMode = (newMode: BuilderDisplayMode) => {
@@ -100,7 +100,7 @@ export const BuilderStructureTemplate = ({
               <>
                 {structure.differsFromPublished && (
                   <Callout type="info">
-                    The latest version has unpublished {labels.builderName}{' '}
+                    The latest version has unpublished {labels.builderName}{" "}
                     changes. The published version differs from what is shown
                     here.
                   </Callout>
@@ -127,8 +127,9 @@ export const BuilderStructureTemplate = ({
                     text={`This ${labels.subject} has no ${labels.builderName} content`}
                   />
                 )}
-                {(structure.widgetsJson ||
-                  structure.templateConfigurationJson) && (
+                {(structure.widgetsJson
+                  ? true
+                  : Boolean(structure.templateConfigurationJson)) && (
                   <RawJsonPanel
                     templateLabel={labels.templateLabel}
                     widgetsJson={structure.widgetsJson}

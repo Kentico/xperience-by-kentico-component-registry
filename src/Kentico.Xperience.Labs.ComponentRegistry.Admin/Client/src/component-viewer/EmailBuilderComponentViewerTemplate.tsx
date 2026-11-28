@@ -1,11 +1,11 @@
-import React, { useState } from 'react';
+import React, { useState } from "react";
 import {
   Card,
   CardContent,
   CardDescription,
   CardHeader,
   CardTitle,
-} from './ui/card';
+} from "./ui/card";
 import {
   Table,
   TableBody,
@@ -13,19 +13,19 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-} from './ui/table';
-import { Input } from './ui/input';
-import { IconTableCell, IconTableHead } from './ui/icon-table-cell';
-import { ChevronDown, Loader } from 'lucide-react';
-import { usePageCommand } from '@kentico/xperience-admin-base';
-import { ComponentDetailsPanel } from './ComponentDetails';
-import {
+} from "./ui/table";
+import { Input } from "./ui/input";
+import { IconTableCell, IconTableHead } from "./ui/icon-table-cell";
+import { ChevronDown, Loader } from "lucide-react";
+import { usePageCommand } from "@kentico/xperience-admin-base";
+import { ComponentDetailsPanel } from "./ComponentDetails";
+import type {
   EmailComponentDto,
   EmailConfigurationUsageDetailDto,
   EmailTemplateDto,
-} from './ComponentDetails/types';
+} from "./ComponentDetails/types";
 
-type EmailBuilderComponentKind = 'widget' | 'section' | 'template';
+type EmailBuilderComponentKind = "widget" | "section" | "template";
 
 interface EmailBuilderComponentViewerClientProperties {
   components: (EmailComponentDto | EmailTemplateDto)[];
@@ -33,24 +33,26 @@ interface EmailBuilderComponentViewerClientProperties {
   canViewUsages: boolean;
 }
 
-const viewConfig: Record<
-  EmailBuilderComponentKind,
-  { title: string; description: string; emptyText: string }
+const viewConfig: Partial<
+  Record<
+    EmailBuilderComponentKind,
+    { title: string; description: string; emptyText: string }
+  >
 > = {
   widget: {
-    title: 'Email Widget Components',
-    description: 'Reusable widgets for email builder',
-    emptyText: 'No email widgets registered',
+    title: "Email Widget Components",
+    description: "Reusable widgets for email builder",
+    emptyText: "No email widgets registered",
   },
   section: {
-    title: 'Email Section Components',
-    description: 'Layout sections for structuring email content',
-    emptyText: 'No email sections registered',
+    title: "Email Section Components",
+    description: "Layout sections for structuring email content",
+    emptyText: "No email sections registered",
   },
   template: {
-    title: 'Email Template Components',
-    description: 'Complete email templates for different content types',
-    emptyText: 'No email templates registered',
+    title: "Email Template Components",
+    description: "Complete email templates for different content types",
+    emptyText: "No email templates registered",
   },
 };
 
@@ -67,7 +69,7 @@ const EmailComponentTableRow: React.FC<{
   const { execute: getComponentUsage } = usePageCommand<
     EmailConfigurationUsageDetailDto,
     { componentIdentifier: string }
-  >('GetEmailBuilderComponentUsage', {
+  >("GetEmailBuilderComponentUsage", {
     after: (response) => {
       if (response) setUsageData(response);
     },
@@ -81,15 +83,14 @@ const EmailComponentTableRow: React.FC<{
       try {
         await getComponentUsage({ componentIdentifier: component.identifier });
       } catch (error) {
-        // eslint-disable-next-line no-console
-        console.error('Failed to fetch usage data:', error);
+        console.error("Failed to fetch usage data:", error);
       }
     }
     setExpanded(!expanded);
   };
 
   const contentTypeNames =
-    showContentTypes && 'contentTypeNames' in component
+    showContentTypes && "contentTypeNames" in component
       ? component.contentTypeNames
       : undefined;
 
@@ -98,12 +99,12 @@ const EmailComponentTableRow: React.FC<{
       <TableRow>
         <TableCell className="w-10">
           <button
-            onClick={handleExpandClick}
+            onClick={() => void handleExpandClick()}
             disabled={!canViewUsages || (!usageData && expanded)}
             title={
               !canViewUsages
-                ? 'Permission required to view component usages'
-                : ''
+                ? "Permission required to view component usages"
+                : ""
             }
             className="xp-icon-button disabled:opacity-50 disabled:cursor-not-allowed"
           >
@@ -113,7 +114,7 @@ const EmailComponentTableRow: React.FC<{
               <ChevronDown
                 size={16}
                 className={`xp-icon-muted transition-transform ${
-                  expanded ? '-rotate-180' : ''
+                  expanded ? "-rotate-180" : ""
                 }`}
               />
             )}
@@ -127,7 +128,9 @@ const EmailComponentTableRow: React.FC<{
           {component.name}
         </TableCell>
         <TableCell className="xp-text-muted max-w-md">
-          {component.description || (
+          {component.description?.length ? (
+            component.description
+          ) : (
             <span className="xp-muted-dash italic">No description</span>
           )}
         </TableCell>
@@ -188,7 +191,7 @@ const EmailComponentTableRow: React.FC<{
 export const EmailBuilderComponentViewerTemplate = (
   props: EmailBuilderComponentViewerClientProperties,
 ) => {
-  const [filter, setFilter] = useState('');
+  const [filter, setFilter] = useState("");
 
   const config = viewConfig[props.componentKind];
   if (!config) {
@@ -196,7 +199,7 @@ export const EmailBuilderComponentViewerTemplate = (
   }
 
   const components = props.components;
-  const showContentTypes = props.componentKind === 'template';
+  const showContentTypes = props.componentKind === "template";
 
   const normalizedFilter = filter.trim().toLowerCase();
   const filteredComponents = components.filter((component) =>
@@ -221,7 +224,9 @@ export const EmailBuilderComponentViewerTemplate = (
                     type="text"
                     placeholder="Filter by identifier..."
                     value={filter}
-                    onChange={(e) => setFilter(e.target.value)}
+                    onChange={(e) => {
+                      setFilter(e.target.value);
+                    }}
                   />
                 </div>
                 {filteredComponents.length > 0 ? (

@@ -1,12 +1,12 @@
-import React, { useState } from 'react';
-import { usePageCommand } from '@kentico/xperience-admin-base';
+import React, { useState } from "react";
+import { usePageCommand } from "@kentico/xperience-admin-base";
 import {
   Card,
   CardContent,
   CardDescription,
   CardHeader,
   CardTitle,
-} from './ui/card';
+} from "./ui/card";
 import {
   Table,
   TableBody,
@@ -14,20 +14,20 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-} from './ui/table';
-import { Input } from './ui/input';
-import { IconTableCell, IconTableHead } from './ui/icon-table-cell';
-import { Callout } from './ui/callout';
-import { ChevronDown, Link, Loader } from 'lucide-react';
-import {
+} from "./ui/table";
+import { Input } from "./ui/input";
+import { IconTableCell, IconTableHead } from "./ui/icon-table-cell";
+import { Callout } from "./ui/callout";
+import { ChevronDown, Link, Loader } from "lucide-react";
+import type {
   AutomationProcessUsageDto,
   AutomationStepDto,
   AutomationStepUsageDetailDto,
   AutomationTriggerDto,
-  UsageStats,
-} from './ComponentDetails';
+} from "./ComponentDetails";
+import { UsageStats } from "./ComponentDetails";
 
-type AutomationStepKind = 'trigger' | 'action' | 'condition';
+type AutomationStepKind = "trigger" | "action" | "condition";
 
 interface AutomationBuilderComponentViewerClientProperties {
   steps: (AutomationStepDto | AutomationTriggerDto)[];
@@ -35,36 +35,38 @@ interface AutomationBuilderComponentViewerClientProperties {
   canViewUsages: boolean;
 }
 
-const viewConfig: Record<
-  AutomationStepKind,
-  {
-    title: string;
-    description: string;
-    emptyText: string;
-    usageLabel: string;
-    usageItemLabel: string;
-  }
+const viewConfig: Partial<
+  Record<
+    AutomationStepKind,
+    {
+      title: string;
+      description: string;
+      emptyText: string;
+      usageLabel: string;
+      usageItemLabel: string;
+    }
+  >
 > = {
   trigger: {
-    title: 'Automation Triggers',
-    description: 'Custom triggers that start automation processes',
-    emptyText: 'No custom automation triggers registered',
-    usageLabel: 'Triggers',
-    usageItemLabel: 'Trigger',
+    title: "Automation Triggers",
+    description: "Custom triggers that start automation processes",
+    emptyText: "No custom automation triggers registered",
+    usageLabel: "Triggers",
+    usageItemLabel: "Trigger",
   },
   action: {
-    title: 'Automation Actions',
-    description: 'Custom actions executed as automation process steps',
-    emptyText: 'No custom automation actions registered',
-    usageLabel: 'Steps',
-    usageItemLabel: 'Step',
+    title: "Automation Actions",
+    description: "Custom actions executed as automation process steps",
+    emptyText: "No custom automation actions registered",
+    usageLabel: "Steps",
+    usageItemLabel: "Step",
   },
   condition: {
-    title: 'Automation Conditions',
-    description: 'Custom conditions that branch automation processes',
-    emptyText: 'No custom automation conditions registered',
-    usageLabel: 'Steps',
-    usageItemLabel: 'Step',
+    title: "Automation Conditions",
+    description: "Custom conditions that branch automation processes",
+    emptyText: "No custom automation conditions registered",
+    usageLabel: "Steps",
+    usageItemLabel: "Step",
   },
 };
 
@@ -77,7 +79,7 @@ const DetailRow: React.FC<{
     <div className="grid gap-1 sm:grid-cols-[11rem_1fr] sm:gap-4 sm:items-start">
       <dt className="font-medium xp-text-muted">{label}</dt>
       <dd
-        className={`xp-text-muted ${mono ? 'font-mono text-xs break-all' : 'break-words'}`}
+        className={`xp-text-muted ${mono ? "font-mono text-xs break-all" : "break-words"}`}
       >
         {value}
       </dd>
@@ -98,11 +100,11 @@ const ProcessUsageItem: React.FC<{
           <span
             className={`px-2 py-0.5 rounded text-[10px] font-semibold ${
               process.isEnabled
-                ? 'bg-[#e6f4ea] text-[#1e7d32]'
-                : 'bg-[#f0f0f0] text-[#6b6b6b]'
+                ? "bg-[#e6f4ea] text-[#1e7d32]"
+                : "bg-[#f0f0f0] text-[#6b6b6b]"
             }`}
           >
-            {process.isEnabled ? 'Enabled' : 'Disabled'}
+            {process.isEnabled ? "Enabled" : "Disabled"}
           </span>
         </div>
         <div className="font-mono xp-text-muted text-xs">
@@ -175,7 +177,7 @@ const AutomationStepTableRow: React.FC<{
   const { execute: getAutomationStepUsage } = usePageCommand<
     AutomationStepUsageDetailDto,
     { componentIdentifier: string }
-  >('GetAutomationStepUsage', {
+  >("GetAutomationStepUsage", {
     after: (response) => {
       if (response) setUsageData(response);
       setIsLoading(false);
@@ -199,9 +201,11 @@ const AutomationStepTableRow: React.FC<{
 
   const trigger = step as AutomationTriggerDto;
   const hasStepInformation = Boolean(
-    step.propertiesTypeName ||
-    trigger.triggerDataTypeName ||
-    trigger.objectType,
+    step.propertiesTypeName
+      ? true
+      : trigger.triggerDataTypeName
+        ? true
+        : trigger.objectType,
   );
 
   return (
@@ -209,12 +213,12 @@ const AutomationStepTableRow: React.FC<{
       <TableRow>
         <TableCell className="w-10">
           <button
-            onClick={handleExpandClick}
+            onClick={() => void handleExpandClick()}
             disabled={isLoading || !canViewUsages}
             title={
               !canViewUsages
-                ? 'Permission required to view automation step usages'
-                : ''
+                ? "Permission required to view automation step usages"
+                : ""
             }
             className="xp-icon-button disabled:opacity-50 disabled:cursor-not-allowed"
           >
@@ -224,7 +228,7 @@ const AutomationStepTableRow: React.FC<{
               <ChevronDown
                 size={16}
                 className={`xp-icon-muted transition-transform ${
-                  expanded ? '-rotate-180' : ''
+                  expanded ? "-rotate-180" : ""
                 }`}
               />
             )}
@@ -238,7 +242,9 @@ const AutomationStepTableRow: React.FC<{
           {step.name}
         </TableCell>
         <TableCell className="xp-text-muted max-w-md">
-          {step.description || (
+          {step.description?.length ? (
+            step.description
+          ) : (
             <span className="xp-muted-dash italic">No description</span>
           )}
         </TableCell>
@@ -296,7 +302,7 @@ const AutomationStepTableRow: React.FC<{
                       <UsageStats
                         stats={[
                           {
-                            label: 'Automation Processes',
+                            label: "Automation Processes",
                             value: usageData.totalProcessesUsing,
                           },
                           { label: usageLabel, value: usageData.totalUsages },
@@ -342,7 +348,7 @@ const AutomationStepTableRow: React.FC<{
 export const AutomationBuilderComponentViewerTemplate = (
   props: AutomationBuilderComponentViewerClientProperties,
 ) => {
-  const [filter, setFilter] = useState('');
+  const [filter, setFilter] = useState("");
 
   const config = viewConfig[props.stepKind];
   if (!config) {
@@ -374,7 +380,9 @@ export const AutomationBuilderComponentViewerTemplate = (
                     type="text"
                     placeholder="Filter by identifier..."
                     value={filter}
-                    onChange={(e) => setFilter(e.target.value)}
+                    onChange={(e) => {
+                      setFilter(e.target.value);
+                    }}
                   />
                 </div>
                 {filteredSteps.length > 0 ? (

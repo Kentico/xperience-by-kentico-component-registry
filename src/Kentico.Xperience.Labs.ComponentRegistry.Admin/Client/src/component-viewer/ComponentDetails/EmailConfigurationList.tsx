@@ -1,9 +1,9 @@
-import React, { useMemo, useState } from 'react';
-import { ChevronDown, Search } from 'lucide-react';
-import { EmailConfigurationListItem } from './EmailConfigurationListItem';
-import type { EmailConfigurationUsageDto } from './types';
-import { Input } from '../ui/input';
-import { Callout } from '../ui/callout';
+import React, { useMemo, useState } from "react";
+import { ChevronDown, Search } from "lucide-react";
+import { EmailConfigurationListItem } from "./EmailConfigurationListItem";
+import type { EmailConfigurationUsageDto } from "./types";
+import { Input } from "../ui/input";
+import { Callout } from "../ui/callout";
 
 interface EmailConfigurationListProps {
   emailConfigurations: EmailConfigurationUsageDto[];
@@ -18,13 +18,18 @@ export const EmailConfigurationList: React.FC<EmailConfigurationListProps> = ({
   inspectedComponentType,
   inspectedComponentTypeName,
 }) => {
-  const [searchTerm, setSearchTerm] = useState('');
-  const [selectedContentType, setSelectedContentType] = useState('');
+  const [searchTerm, setSearchTerm] = useState("");
+  const [selectedContentType, setSelectedContentType] = useState("");
 
   const contentTypeOptions = useMemo(
     () =>
-      [...new Set(emailConfigurations.map((config) => config.contentTypeDisplayName).filter(Boolean))]
-        .sort((a, b) => a.localeCompare(b)),
+      [
+        ...new Set(
+          emailConfigurations
+            .map((config) => config.contentTypeDisplayName)
+            .filter(Boolean),
+        ),
+      ].sort((a, b) => a.localeCompare(b)),
     [emailConfigurations],
   );
 
@@ -32,9 +37,11 @@ export const EmailConfigurationList: React.FC<EmailConfigurationListProps> = ({
     const normalizedSearch = searchTerm.trim().toLowerCase();
 
     return emailConfigurations.filter((config) => {
-      const matchesSearch = !normalizedSearch ||
+      const matchesSearch =
+        !normalizedSearch ||
         config.configurationName.toLowerCase().includes(normalizedSearch);
-      const matchesContentType = !selectedContentType ||
+      const matchesContentType =
+        !selectedContentType ||
         config.contentTypeDisplayName === selectedContentType;
 
       return matchesSearch && matchesContentType;
@@ -44,9 +51,7 @@ export const EmailConfigurationList: React.FC<EmailConfigurationListProps> = ({
   if (emailConfigurations.length === 0) {
     return (
       <Callout type="info">
-        <p>
-          No email configurations are using this component.
-        </p>
+        <p>No email configurations are using this component.</p>
       </Callout>
     );
   }
@@ -64,14 +69,18 @@ export const EmailConfigurationList: React.FC<EmailConfigurationListProps> = ({
               type="text"
               placeholder="Search configurations by name..."
               value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
+              onChange={(e) => {
+                setSearchTerm(e.target.value);
+              }}
               className="w-full pl-9 pr-3 text-sm"
             />
           </div>
           <div className="xp-input-wrapper relative min-w-48 sm:w-64">
             <select
               value={selectedContentType}
-              onChange={(e) => setSelectedContentType(e.target.value)}
+              onChange={(e) => {
+                setSelectedContentType(e.target.value);
+              }}
               className="xp-input appearance-none pr-10 text-sm"
               aria-label="Filter by content type"
             >
@@ -92,7 +101,7 @@ export const EmailConfigurationList: React.FC<EmailConfigurationListProps> = ({
 
       <h3 className="text-sm font-semibold text-slate-900 mb-3">
         {filteredConfigurations.length} email configuration
-        {filteredConfigurations.length !== 1 ? 's' : ''}
+        {filteredConfigurations.length !== 1 ? "s" : ""}
       </h3>
 
       <div className="space-y-3">

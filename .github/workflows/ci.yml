@@ -5,30 +5,27 @@ on:
     branches: [main]
   push:
     branches: [main]
+  # Merge queue: each queued pull request is tested on top of main and the ones ahead of it,
+  # so open pull requests never need updating and re-running after another one merges
+  merge_group:
+    types: [checks_requested]
+
+permissions:
+  contents: read
+
+# A newer push to the same pull request or branch cancels the run in progress
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
-  dotnet-format:
-    name: .Net Format Check
-    runs-on: ubuntu-latest
-
-    steps:
-      - uses: actions/checkout@v7
-
-      - name: Setup .NET
-        uses: actions/setup-dotnet@v6
-        with:
-          global-json-file: global.json
-
-      - name: Run dotnet format
-        run: dotnet format --verify-no-changes
-
   build_and_test:
     name: Build and Test
     runs-on: ubuntu-latest
-    needs: dotnet-format
+    # Plain pwsh fails a step only on its last command's exit code; this fails it on any failing native command
     defaults:
       run:
-        shell: pwsh
+        shell: pwsh -NoProfile -NonInteractive -Command "$ErrorActionPreference = 'Stop'; $PSNativeCommandUseErrorActionPreference = $true; . '{0}'"
 
     env:
       ASPNETCORE_ENVIRONMENT: CI
@@ -43,29 +40,72 @@ jobs:
         uses: actions/setup-dotnet@v6
         with:
           global-json-file: global.json
+          cache: true
+          cache-dependency-path: "**/packages.lock.json"
 
       - name: Setup Node.js
-        uses: actions/setup-node@v6
+        uses: actions/setup-node@v7
         with:
-          node-version: 24
+          node-version: 26
           cache: npm
-          cache-dependency-path: src/Kentico.Xperience.Labs.ComponentRegistry.Admin/Client/package-lock.json
+          cache-dependency-path: "**/package-lock.json"
+
+      # The e2e job runs only with a license; static checks run here for every PR.
+      # One step per check, so each shows in the run; each runs even when an earlier check failed.
+      - name: Install e2e tests
+        id: e2e_install
+        working-directory: tests/e2e
+        run: npm ci
+
+      - name: Typecheck e2e tests
+        if: ${{ !cancelled() && steps.e2e_install.outcome == 'success' }}
+        working-directory: tests/e2e
+        run: npm run typecheck
+
+      - name: Lint e2e tests
+        if: ${{ !cancelled() && steps.e2e_install.outcome == 'success' }}
+        working-directory: tests/e2e
+        run: npm run lint
+
+      - name: Check e2e tests formatting
+        if: ${{ !cancelled() && steps.e2e_install.outcome == 'success' }}
+        working-directory: tests/e2e
+        run: npm run format:check
 
       - name: Install dependencies
         run: |
           dotnet restore `
             --locked-mode
 
-      # Release build runs npm ci and npm run build (lint + webpack) for the Admin client
+      - name: Check formatting
+        run: |
+          dotnet format `
+            --no-restore `
+            --verify-no-changes
+
+      # Release build runs npm ci and npm run build for the admin client
       - name: Build Solution
+        id: build
         run: |
           dotnet build `
             --configuration Release `
             --no-restore
 
-      - name: Type-check Admin client
+      # One step per check, like the e2e checks; the build installed node_modules
+      - name: Typecheck admin client
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         working-directory: src/Kentico.Xperience.Labs.ComponentRegistry.Admin/Client
         run: npm run typecheck
+
+      - name: Lint admin client
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        working-directory: src/Kentico.Xperience.Labs.ComponentRegistry.Admin/Client
+        run: npm run lint
+
+      - name: Check admin client formatting
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        working-directory: src/Kentico.Xperience.Labs.ComponentRegistry.Admin/Client
+        run: npm run format:check
 
       - name: Test Solution
         run: |
@@ -74,38 +114,23 @@ jobs:
             --no-build `
             --no-restore
 
-  e2e-check:
-    name: E2E Type Check and Discovery
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v6
-        with:
-          node-version: 24
-          cache: npm
-          cache-dependency-path: tests/e2e/package-lock.json
-      - run: npm ci
-        working-directory: tests/e2e
-      - run: npm run typecheck
-        working-directory: tests/e2e
-      - run: npx playwright test --list
-        working-directory: tests/e2e
-
-  # Licensed browser tests are skipped for forks and runs without the optional
-  # XPERIENCE_LICENSE_KEY repository/Dependabot secret. Static checks always run.
+  # Needs an Xperience license (XPERIENCE_LICENSE_KEY repository secret, and the same
+  # Dependabot secret for Dependabot PRs). Without it - e.g. PRs from forks - every
+  # step after checkout is skipped and the job passes.
+  # Runs in parallel with build_and_test: building here is faster than waiting for its output.
   e2e:
-    name: E2E Browser Tests
+    name: E2E Tests
     runs-on: ubuntu-latest
-    needs: dotnet-format
+    # Plain pwsh fails a step only on its last command's exit code; this fails it on any failing native command
     defaults:
       run:
-        shell: pwsh
+        shell: pwsh -NoProfile -NonInteractive -Command "$ErrorActionPreference = 'Stop'; $PSNativeCommandUseErrorActionPreference = $true; . '{0}'"
+
     services:
       sql:
         image: mcr.microsoft.com/mssql/server:2022-latest
         env:
           ACCEPT_EULA: Y
-          # Disposable service container only; never a shared database.
           MSSQL_SA_PASSWORD: Pass@12345
         ports:
           - 1433:1433
@@ -114,78 +139,85 @@ jobs:
           --health-interval 10s
           --health-timeout 5s
           --health-retries 10
+      # Pinned; dependabot does not update service images - bump by hand
       mailpit:
         image: axllent/mailpit:v1.31.6
         ports:
           - 1025:1025
+          - 8025:8025
+
     env:
-      HAS_LICENSE: ${{ secrets.XPERIENCE_LICENSE_KEY != '' }}
       ASPNETCORE_ENVIRONMENT: CI
       DOTNET_CLI_TELEMETRY_OPTOUT: 1
       DOTNET_SKIP_FIRST_TIME_EXPERIENCE: 1
       DOTNET_NOLOGO: 1
+      HAS_LICENSE: ${{ secrets.XPERIENCE_LICENSE_KEY != '' }}
       DANCING_GOAT_BASE_URL: http://localhost:18319
+      # Xperience's command-line parser rejects --urls, so Kestrel's address comes from ASPNETCORE_URLS
       ASPNETCORE_URLS: http://localhost:18319
-      XPERIENCE_ADMIN_PASSWORD: Pass@12345
       E2E_WEB_SERVER_COMMAND: dotnet run --project ../../examples/DancingGoat --configuration Release --no-build --no-launch-profile
+
     steps:
       - uses: actions/checkout@v7
+
       - name: Skip without license
         if: env.HAS_LICENSE != 'true'
-        run: Write-Host "::notice title=E2E skipped::XPERIENCE_LICENSE_KEY is unavailable; browser tests were not run."
-      - uses: actions/setup-dotnet@v6
+        run: Write-Host "::notice title=E2E skipped::XPERIENCE_LICENSE_KEY is not available to this run."
+
+      - name: Setup .NET
         if: env.HAS_LICENSE == 'true'
+        uses: actions/setup-dotnet@v6
         with:
           global-json-file: global.json
-      - uses: actions/setup-node@v6
+          cache: true
+          cache-dependency-path: "**/packages.lock.json"
+
+      - name: Setup Node.js
         if: env.HAS_LICENSE == 'true'
+        uses: actions/setup-node@v7
         with:
-          node-version: 24
+          node-version: 26
           cache: npm
-          cache-dependency-path: |
-            src/Kentico.Xperience.Labs.ComponentRegistry.Admin/Client/package-lock.json
-            tests/e2e/package-lock.json
-      - name: Create disposable database
-        if: env.HAS_LICENSE == 'true'
-        working-directory: examples/DancingGoat
-        env:
-          XPERIENCE_LICENSE_KEY: ${{ secrets.XPERIENCE_LICENSE_KEY }}
-        run: |
-          $ErrorActionPreference = 'Stop'
-          $license = Join-Path $PWD '.e2e-license.txt'
-          try {
-            Set-Content $license $env:XPERIENCE_LICENSE_KEY -NoNewline
-            dotnet tool restore
-            if ($LASTEXITCODE -ne 0) { throw 'Tool restore failed.' }
-            dotnet kentico-xperience-dbmanager `
-              --server-name 'localhost,1433' `
-              --database-name 'xperience-by-kentico-component-registry' `
-              --username sa --password 'Pass@12345' `
-              --admin-password $env:XPERIENCE_ADMIN_PASSWORD `
-              --sample-website-domain 'localhost:18319' `
-              --sample-email-service-domain 'localhost:18319' `
-              --license-file $license
-            if ($LASTEXITCODE -ne 0) { throw 'Database initialization failed.' }
-          }
-          finally {
-            Remove-Item $license -ErrorAction SilentlyContinue
-          }
-      - name: Build with embedded admin client
+          cache-dependency-path: "**/package-lock.json"
+
+      # Release build embeds the admin client (npm ci + npm run build)
+      - name: Build
         if: env.HAS_LICENSE == 'true'
         run: |
           dotnet restore --locked-mode
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           dotnet build --configuration Release --no-restore
+
+      # Restores examples/DancingGoat/App_Data/CIRepository with the Release build's Xperience CLI and leaves
+      # Xperience Continuous Integration off: test runs must not write to the repository, and concurrent
+      # CI-tracked saves can deadlock
+      - name: Create database
+        if: env.HAS_LICENSE == 'true'
+        env:
+          XPERIENCE_LICENSE_KEY: ${{ secrets.XPERIENCE_LICENSE_KEY }}
+        run: |
+          $license = Join-Path $env:RUNNER_TEMP 'xperience-license.txt'
+          Set-Content $license $env:XPERIENCE_LICENSE_KEY -NoNewline
+          ./scripts/Initialize-Database.ps1 -LicenseFile $license -Configuration Release -NoContinuousIntegration
+          Remove-Item $license
+
       - name: Install Playwright
         if: env.HAS_LICENSE == 'true'
         working-directory: tests/e2e
         run: |
           npm ci
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           npx playwright install --with-deps chromium
-      - name: Run browser tests
+
+      - name: Run e2e tests
         if: env.HAS_LICENSE == 'true'
         working-directory: tests/e2e
         run: npm test
-      # Do not upload signed-in screenshots, traces, or storage state from this
-      # public repository. Reproduce failures locally to inspect those artifacts.
+
+      # Failures only: artifacts of public repositories are downloadable by anyone, and
+      # traces include signed-in admin pages
+      - name: Upload Playwright report
+        if: failure() && env.HAS_LICENSE == 'true'
+        uses: actions/upload-artifact@v7
+        with:
+          name: playwright-report
+          path: tests/e2e/playwright-report
+          retention-days: 7
