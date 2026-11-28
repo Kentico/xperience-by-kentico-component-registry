@@ -1,4 +1,5 @@
-import React, { useState } from "react";
+import type React from "react";
+import { useState } from "react";
 import { ChevronDown, Link } from "lucide-react";
 import { JsonViewer } from "./JsonViewer";
 import type { EmailConfigurationVariantDto, PageVariantDto } from "./types";

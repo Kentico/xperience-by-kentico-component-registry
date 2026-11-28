@@ -1,4 +1,4 @@
-import React from "react";
+import type React from "react";
 import { LanguageVariantItem } from "./LanguageVariantItem";
 import type { EmailConfigurationVariantDto, PageVariantDto } from "./types";
 

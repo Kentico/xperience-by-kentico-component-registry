@@ -1,4 +1,4 @@
-import React from "react";
+import type React from "react";
 import { PageList } from "./PageList";
 import { EmailConfigurationList } from "./EmailConfigurationList";
 import { UsageStatistics } from "./UsageStatistics";

@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import { useState } from "react";
 import { ChevronDown, TriangleAlert } from "lucide-react";
 import type {
   BuilderDisplayMode,
