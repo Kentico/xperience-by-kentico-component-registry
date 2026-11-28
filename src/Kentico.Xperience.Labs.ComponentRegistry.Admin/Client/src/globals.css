@@ -152,7 +152,9 @@
     line-height: 1.15;
     color: var(--xp-text-muted);
     background: transparent;
-    transition: background-color 120ms ease, color 120ms ease;
+    transition:
+      background-color 120ms ease,
+      color 120ms ease;
   }
 
   .xp-tabs-trigger:hover {
@@ -160,12 +162,12 @@
     background: rgba(156, 136, 127, 0.2);
   }
 
-  .xp-tabs-trigger[data-state='active'] {
+  .xp-tabs-trigger[data-state="active"] {
     color: var(--xp-text);
     background: var(--xp-product-selected);
   }
 
-  .xp-tabs-trigger[data-state='active']:hover {
+  .xp-tabs-trigger[data-state="active"]:hover {
     background: var(--xp-product-selected-hover);
   }
 
@@ -195,7 +197,9 @@
     line-height: 1.15;
     color: var(--xp-text-muted);
     background: transparent;
-    transition: background-color 120ms ease, color 120ms ease;
+    transition:
+      background-color 120ms ease,
+      color 120ms ease;
   }
 
   .xp-segmented-option:hover {
@@ -203,12 +207,12 @@
     background: rgba(156, 136, 127, 0.2);
   }
 
-  .xp-segmented-option[data-state='active'] {
+  .xp-segmented-option[data-state="active"] {
     color: var(--xp-text);
     background: var(--xp-product-selected);
   }
 
-  .xp-segmented-option[data-state='active']:hover {
+  .xp-segmented-option[data-state="active"]:hover {
     background: var(--xp-product-selected-hover);
   }
 
@@ -302,7 +306,9 @@
     background: #f5f5f5;
     color: #393939;
     font-size: 0.75rem;
-    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace;
+    font-family:
+      ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono",
+      "Courier New", monospace;
   }
 
   .xp-tag {
@@ -353,5 +359,4 @@
     border-color: #ffd9ae;
     color: #9e6200;
   }
-
 }

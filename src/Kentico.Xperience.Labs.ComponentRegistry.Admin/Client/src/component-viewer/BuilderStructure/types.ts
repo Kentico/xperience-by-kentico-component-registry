@@ -1,12 +1,12 @@
 /** Mirrors `BuilderNodeKinds`. */
 export type BuilderNodeKind =
-  | 'root'
-  | 'template'
-  | 'editableArea'
-  | 'section'
-  | 'zone'
-  | 'widget'
-  | 'variant';
+  | "root"
+  | "template"
+  | "editableArea"
+  | "section"
+  | "zone"
+  | "widget"
+  | "variant";
 
 /** Mirrors `BuilderPropertyDto`. */
 export interface BuilderPropertyDto {
@@ -32,7 +32,7 @@ export interface BuilderNodeDto {
 }
 
 export type VersionStatus =
-  'InitialDraft' | 'Draft' | 'Published' | 'Unpublished';
+  "InitialDraft" | "Draft" | "Published" | "Unpublished";
 
 /** Mirrors `BuilderStructureDto`. */
 export interface BuilderStructureDto {
@@ -47,7 +47,7 @@ export interface BuilderStructureDto {
 }
 
 /** Mirrors `BuilderStructureBuilders`. */
-export type BuilderType = 'pageBuilder' | 'emailBuilder';
+export type BuilderType = "pageBuilder" | "emailBuilder";
 
 /** Mirrors `BuilderStructureClientProperties`. */
 export interface BuilderStructureClientProperties {
@@ -57,7 +57,7 @@ export interface BuilderStructureClientProperties {
 }
 
 /** `simple` shows only the structure and identifiers, `detailed` all metadata. */
-export type BuilderDisplayMode = 'simple' | 'detailed';
+export type BuilderDisplayMode = "simple" | "detailed";
 
 /** Wording that differs between Page Builder and Email Builder. */
 export interface BuilderLabels {
@@ -70,15 +70,15 @@ export interface BuilderLabels {
 
 export const builderLabels: Record<BuilderType, BuilderLabels> = {
   pageBuilder: {
-    builderName: 'Page Builder',
-    subject: 'page',
-    rootLabel: 'Page',
-    templateLabel: 'Page template',
+    builderName: "Page Builder",
+    subject: "page",
+    rootLabel: "Page",
+    templateLabel: "Page template",
   },
   emailBuilder: {
-    builderName: 'Email Builder',
-    subject: 'email',
-    rootLabel: 'Email',
-    templateLabel: 'Email template',
+    builderName: "Email Builder",
+    subject: "email",
+    rootLabel: "Email",
+    templateLabel: "Email template",
   },
 };

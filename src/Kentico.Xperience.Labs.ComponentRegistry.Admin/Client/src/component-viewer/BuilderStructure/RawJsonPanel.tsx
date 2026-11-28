@@ -1,6 +1,6 @@
-import React, { useState } from 'react';
-import { ChevronDown } from 'lucide-react';
-import { cn } from '../../lib/utils';
+import React, { useState } from "react";
+import { ChevronDown } from "lucide-react";
+import { cn } from "../../lib/utils";
 
 interface RawJsonBlockProps {
   readonly label: string;
@@ -41,15 +41,17 @@ export const RawJsonPanel = ({
     <div className="rounded-lg border border-[#dfdfdf]">
       <button
         type="button"
-        onClick={() => setExpanded(!expanded)}
+        onClick={() => {
+          setExpanded(!expanded);
+        }}
         aria-expanded={expanded}
         className="flex w-full items-center gap-2 bg-transparent px-3 py-2 text-left font-semibold xp-text-default"
       >
         <ChevronDown
           size={16}
           className={cn(
-            'xp-icon-muted transition-transform',
-            !expanded && '-rotate-90',
+            "xp-icon-muted transition-transform",
+            !expanded && "-rotate-90",
           )}
         />
         Raw JSON

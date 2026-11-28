@@ -1,21 +1,21 @@
-import React from 'react';
+import React from "react";
 
-import { cn } from '../../lib/utils';
+import { cn } from "../../lib/utils";
 
-type CalloutType = 'info' | 'warning';
+type CalloutType = "info" | "warning";
 
 interface CalloutProps extends React.HTMLAttributes<HTMLDivElement> {
   type?: CalloutType;
 }
 
 export const Callout = React.forwardRef<HTMLDivElement, CalloutProps>(
-  ({ className, type = 'info', ...props }, ref) => (
+  ({ className, type = "info", ...props }, ref) => (
     <div
       ref={ref}
       className={cn(
-        'xp-callout',
-        type === 'warning' && 'xp-callout-warning',
-        type === 'info' && 'xp-callout-info',
+        "xp-callout",
+        type === "warning" && "xp-callout-warning",
+        type === "info" && "xp-callout-info",
         className,
       )}
       {...props}
@@ -23,4 +23,4 @@ export const Callout = React.forwardRef<HTMLDivElement, CalloutProps>(
   ),
 );
 
-Callout.displayName = 'Callout';
+Callout.displayName = "Callout";

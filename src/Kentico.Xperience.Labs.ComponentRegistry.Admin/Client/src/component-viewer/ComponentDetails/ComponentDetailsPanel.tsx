@@ -1,11 +1,11 @@
-import React from 'react';
-import { PageList } from './PageList';
-import { EmailConfigurationList } from './EmailConfigurationList';
-import { UsageStatistics } from './UsageStatistics';
-import {
+import React from "react";
+import { PageList } from "./PageList";
+import { EmailConfigurationList } from "./EmailConfigurationList";
+import { UsageStatistics } from "./UsageStatistics";
+import type {
   ComponentUsageDetailDto,
   EmailConfigurationUsageDetailDto,
-} from './types';
+} from "./types";
 
 interface ComponentDetailsPanelProps {
   data: ComponentUsageDetailDto | EmailConfigurationUsageDetailDto;
@@ -15,7 +15,7 @@ interface ComponentDetailsPanelProps {
 const isPageUsageData = (
   data: ComponentUsageDetailDto | EmailConfigurationUsageDetailDto,
 ): data is ComponentUsageDetailDto => {
-  return 'pages' in data;
+  return "pages" in data;
 };
 
 export const ComponentDetailsPanel: React.FC<ComponentDetailsPanelProps> = ({

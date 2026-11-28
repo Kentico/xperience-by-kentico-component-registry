@@ -529,7 +529,8 @@ public partial class ComponentUsageService(
                             F.FormName,
                             F.FormDisplayName,
                             F.FormBuilderLayout,
-                            F.FormLastModified
+                            F.FormLastModified,
+                            F.FormWorkspaceID
                         FROM CMS_Form F
                         CROSS APPLY OPENJSON(F.FormBuilderLayout, '$.editableAreas') ea
                         CROSS APPLY OPENJSON(ea.value, '$.sections') s
@@ -540,7 +541,8 @@ public partial class ComponentUsageService(
                         SF.FormName,
                         SF.FormDisplayName,
                         SF.FormBuilderLayout,
-                        SF.FormLastModified
+                        SF.FormLastModified,
+                        SF.FormWorkspaceID
                     FROM SectionForms SF
                     ORDER BY SF.FormDisplayName";
 
@@ -596,6 +598,7 @@ public partial class ComponentUsageService(
                             F.FormDisplayName,
                             F.FormBuilderLayout,
                             F.FormLastModified,
+                            F.FormWorkspaceID,
                             JSON_VALUE(fc.value, '$.identifier') AS FieldGuid
                         FROM CMS_Form F
                         CROSS APPLY OPENJSON(F.FormBuilderLayout, '$.editableAreas') ea
@@ -608,7 +611,8 @@ public partial class ComponentUsageService(
                         FF.FormName,
                         FF.FormDisplayName,
                         FF.FormBuilderLayout,
-                        FF.FormLastModified
+                        FF.FormLastModified,
+                        FF.FormWorkspaceID
                     FROM FormFields FF
                     INNER JOIN ComponentClassFields CCF ON CCF.FieldGuid = FF.FieldGuid
                     ORDER BY FF.FormDisplayName";
@@ -677,6 +681,7 @@ public partial class ComponentUsageService(
                     while (await formReader.ReadAsync(cancellationToken))
                     {
                         int formId = formReader.GetInt32(formReader.GetOrdinal("FormID"));
+                        int formWorkspaceId = formReader.GetInt32(formReader.GetOrdinal("FormWorkspaceID"));
                         string formName = formReader.GetString(formReader.GetOrdinal("FormName"));
                         string formDisplayName = formReader.GetString(formReader.GetOrdinal("FormDisplayName"));
                         int formBuilderLayoutOrdinal = formReader.GetOrdinal("FormBuilderLayout");
@@ -697,6 +702,7 @@ public partial class ComponentUsageService(
                         formBuilderForms.Add(new FormBuilderFormUsageDto
                         {
                             FormID = formId,
+                            FormWorkspaceID = formWorkspaceId,
                             FormName = formName,
                             FormDisplayName = formDisplayName,
                             FormBuilderLayout = formBuilderLayout,
@@ -1100,6 +1106,11 @@ public class FormBuilderFormUsageDto
     /// The ID of the form.
     /// </summary>
     public int FormID { get; set; }
+
+    /// <summary>
+    /// The ID of the forms workspace that contains the form.
+    /// </summary>
+    public int FormWorkspaceID { get; set; }
 
     /// <summary>
     /// The code name of the form.

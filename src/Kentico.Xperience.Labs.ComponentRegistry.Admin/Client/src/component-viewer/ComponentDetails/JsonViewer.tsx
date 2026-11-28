@@ -1,4 +1,4 @@
-import React from 'react';
+import React from "react";
 
 interface JsonViewerProps {
   json: string;
@@ -11,11 +11,11 @@ const normalizeTypeValue = (value: string) =>
   value
     .trim()
     .toLowerCase()
-    .replace(/^global::/, '');
+    .replace(/^global::/, "");
 
 const getComparableTypeValues = (value: string) => {
   const normalized = normalizeTypeValue(value);
-  const withoutAssembly = normalized.split(',')[0].trim();
+  const withoutAssembly = normalized.split(",")[0].trim();
   return Array.from(new Set([normalized, withoutAssembly]));
 };
 
@@ -57,13 +57,13 @@ export const JsonViewer: React.FC<JsonViewerProps> = ({
       )
     : [];
 
-  const indentation = (depth: number) => '  '.repeat(depth);
+  const indentation = (depth: number) => "  ".repeat(depth);
 
   const isTargetComponentObject = (value: unknown) => {
     if (
       highlightTargets.length === 0 ||
       !value ||
-      typeof value !== 'object' ||
+      typeof value !== "object" ||
       Array.isArray(value)
     ) {
       return false;
@@ -71,7 +71,7 @@ export const JsonViewer: React.FC<JsonViewerProps> = ({
 
     const typeValue = (value as Record<string, unknown>).type;
     return (
-      typeof typeValue === 'string' &&
+      typeof typeValue === "string" &&
       highlightTargets.some((target) => typeValuesMatch(typeValue, target))
     );
   };
@@ -83,31 +83,31 @@ export const JsonViewer: React.FC<JsonViewerProps> = ({
   ): React.ReactNode => {
     if (Array.isArray(value)) {
       if (value.length === 0) {
-        return '[]';
+        return "[]";
       }
 
       return (
         <>
-          {'['}
-          {'\n'}
+          {"["}
+          {"\n"}
           {value.map((item, index) => (
             <React.Fragment key={index}>
               {indentation(depth + 1)}
               {renderJsonValue(item, depth + 1, isInHighlightedBlock)}
-              {index < value.length - 1 ? ',' : ''}
-              {'\n'}
+              {index < value.length - 1 ? "," : ""}
+              {"\n"}
             </React.Fragment>
           ))}
           {indentation(depth)}
-          {']'}
+          {"]"}
         </>
       );
     }
 
-    if (value && typeof value === 'object') {
+    if (value && typeof value === "object") {
       const entries = Object.entries(value as Record<string, unknown>);
       if (entries.length === 0) {
-        return '{}';
+        return "{}";
       }
 
       const isTargetObject = isTargetComponentObject(value);
@@ -116,19 +116,19 @@ export const JsonViewer: React.FC<JsonViewerProps> = ({
 
       const objectContent = (
         <>
-          {'{'}
-          {'\n'}
+          {"{"}
+          {"\n"}
           {entries.map(([key, entryValue], index) => (
             <React.Fragment key={key}>
               {indentation(depth + 1)}
-              {JSON.stringify(key)}:{' '}
+              {JSON.stringify(key)}:{" "}
               {renderJsonValue(entryValue, depth + 1, isInBlock)}
-              {index < entries.length - 1 ? ',' : ''}
-              {'\n'}
+              {index < entries.length - 1 ? "," : ""}
+              {"\n"}
             </React.Fragment>
           ))}
           {indentation(depth)}
-          {'}'}
+          {"}"}
         </>
       );
 

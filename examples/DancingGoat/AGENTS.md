@@ -35,12 +35,15 @@
 | Rebuild component bundles | `npm run build:bundles`                     |
 | Recompile styles + bundles | `npm run build`                            |
 | Accessibility scan        | `npm run a11y -- <url> [<url> ...]`         |
+| Install axe driver (once, `.npmrc` skips install scripts) | `npm rebuild chromedriver --ignore-scripts=false` |
 
 ## Content changes
 
 If you change the site's content model (add or remove fields, define new content types or schemas, etc.), you must run the following commands to regenerate the code files.
 
 `dotnet run -- --kxp-codegen` (see [docs](https://docs.kentico.com/documentation/developers-and-admins/api/generate-code-files-for-system-objects))
+
+Generate DancingGoat's own classes without `CMSDevelopmentMode`, into this project. The library's object types (module code name starting with `CMS.`) are generated into `src/` instead: see "Custom object types" in the repository's `docs/Contributing-Setup.md`.
 
 ## Coding conventions
 
@@ -57,13 +60,12 @@ If you change the site's content model (add or remove fields, define new content
 
 ## Kentico MCP Servers
 
-Servers are configured in the repository root `.mcp.json`. The Management MCP reads its secret from the
-`MANAGEMENT_API_SECRET` environment variable. Configure the same value in the application's user secrets as
-`ManagementApi:Secret`; see `docs/Contributing-Setup.md` at the repository root.
+The servers are configured in the repository root `.mcp.json`. The Management MCP reads the instance URL and secret from that file; both
+values mirror the `ManagementApi` section of `appsettings.Development.json`.
 
 - **Kentico Docs MCP** (`kentico-docs-mcp`) is the **primary source** for any question about Xperience by Kentico APIs, configuration, and usage patterns. Prefer it over web search and over prior knowledge.
 - **Kentico Management MCP** (`xperience-management-mcp`) is used to work with content in the **running local** instance (content types, content items, pages, Page Builder). Prefer it over manual changes in the admin UI.
-- **Component Registry MCP** (`DancingGoat`) exposes component definitions and usages from the local instance at `/mcp`.
+- **Component Registry MCP** (`DancingGoat`) exposes this repository's component definitions and usages from the running local instance at `/mcp` (Development only).
 
 ## Validation of changes
 

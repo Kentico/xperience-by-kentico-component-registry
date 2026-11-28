@@ -1,22 +1,22 @@
-import React from 'react';
+import React from "react";
 
-import { cn } from '../../lib/utils';
+import { cn } from "../../lib/utils";
 
-type HeadlineSize = 'S' | 'M' | 'L';
+type HeadlineSize = "S" | "M" | "L";
 
 interface HeadlineProps extends React.HTMLAttributes<HTMLDivElement> {
   size?: HeadlineSize;
 }
 
 export const Headline = React.forwardRef<HTMLDivElement, HeadlineProps>(
-  ({ className, size = 'L', ...props }, ref) => (
+  ({ className, size = "L", ...props }, ref) => (
     <div
       ref={ref}
       className={cn(
-        'xp-headline',
-        size === 'S' && 'xp-headline-s',
-        size === 'M' && 'xp-headline-m',
-        size === 'L' && 'xp-headline-l',
+        "xp-headline",
+        size === "S" && "xp-headline-s",
+        size === "M" && "xp-headline-m",
+        size === "L" && "xp-headline-l",
         className,
       )}
       {...props}
@@ -24,4 +24,4 @@ export const Headline = React.forwardRef<HTMLDivElement, HeadlineProps>(
   ),
 );
 
-Headline.displayName = 'Headline';
+Headline.displayName = "Headline";

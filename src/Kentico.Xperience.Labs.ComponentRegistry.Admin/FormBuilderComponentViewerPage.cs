@@ -91,6 +91,7 @@ public abstract class FormBuilderComponentListingPage<TComponent>(
             string adminPath = pageLinkGenerator.GetPath<FormBuilderTab>(
                 new PageParameterValues()
                 {
+                    { typeof(FormsWorkspace), form.FormWorkspaceID.ToString() },
                     { typeof(FormEditSection), form.FormID.ToString() },
                 });
 

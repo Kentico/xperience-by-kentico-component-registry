@@ -1,48 +1,49 @@
-import React, { useState } from 'react';
-import { ChevronDown, TriangleAlert } from 'lucide-react';
-import {
+import React, { useState } from "react";
+import { ChevronDown, TriangleAlert } from "lucide-react";
+import type {
   BuilderDisplayMode,
   BuilderLabels,
   BuilderNodeDto,
   BuilderNodeKind,
-} from './types';
-import { ComponentIcon } from '../ui/component-icon';
-import { PropertyList } from './PropertyList';
-import { cn } from '../../lib/utils';
+} from "./types";
+import { ComponentIcon } from "../ui/component-icon";
+import { PropertyList } from "./PropertyList";
+import { cn } from "../../lib/utils";
 
 const kindAccentClasses: Record<BuilderNodeKind, string> = {
-  root: 'border-l-slate-500',
-  template: 'border-l-violet-500',
-  editableArea: 'border-l-sky-500',
-  section: 'border-l-emerald-500',
-  zone: 'border-l-teal-400',
-  widget: 'border-l-amber-500',
-  variant: 'border-l-rose-400',
+  root: "border-l-slate-500",
+  template: "border-l-violet-500",
+  editableArea: "border-l-sky-500",
+  section: "border-l-emerald-500",
+  zone: "border-l-teal-400",
+  widget: "border-l-amber-500",
+  variant: "border-l-rose-400",
 };
 
 const getKindLabel = (kind: BuilderNodeKind, labels: BuilderLabels) =>
   ({
     root: labels.rootLabel,
     template: labels.templateLabel,
-    editableArea: 'Editable area',
-    section: 'Section',
-    zone: 'Widget zone',
-    widget: 'Widget',
-    variant: 'Variant',
+    editableArea: "Editable area",
+    section: "Section",
+    zone: "Widget zone",
+    widget: "Widget",
+    variant: "Variant",
   })[kind];
 
 const getTitle = (node: BuilderNodeDto, index: number, kindLabel: string) => {
   switch (node.kind) {
-    case 'template':
-    case 'section':
-    case 'widget':
-      return node.componentName ?? node.componentIdentifier ?? 'Unknown';
-    case 'variant':
+    case "template":
+    case "section":
+    case "widget":
+      return node.componentName ?? node.componentIdentifier ?? "Unknown";
+    case "variant":
       // The first variant of a widget is the original, unnamed one
-      return node.name ?? (index === 0 ? 'Original' : 'Unnamed variant');
-    case 'zone':
+      return node.name ?? (index === 0 ? "Original" : "Unnamed variant");
+    case "zone":
       return node.name ?? `Zone ${index + 1}`;
-    default:
+    case "editableArea":
+    case "root":
       return node.name ?? kindLabel;
   }
 };
@@ -67,9 +68,9 @@ interface BuilderNodeBoxProps {
 // A widget with only its original variant shows the variant's data inline to save space
 const collapseSingleVariant = (node: BuilderNodeDto): BuilderNodeDto => {
   if (
-    node.kind !== 'widget' ||
+    node.kind !== "widget" ||
     node.children.length !== 1 ||
-    node.children[0].kind !== 'variant' ||
+    node.children[0].kind !== "variant" ||
     node.children[0].conditionType
   ) {
     return node;
@@ -96,8 +97,8 @@ export const BuilderNodeBox = ({
   const [expanded, setExpanded] = useState(true);
   const node = collapseSingleVariant(sourceNode);
   const kindLabel = getKindLabel(node.kind, labels);
-  const showsComponent = node.componentIdentifier && node.kind !== 'variant';
-  const detailed = mode === 'detailed';
+  const showsComponent = node.componentIdentifier && node.kind !== "variant";
+  const detailed = mode === "detailed";
   const hasBody =
     node.children.length > 0 ||
     (detailed &&
@@ -109,31 +110,33 @@ export const BuilderNodeBox = ({
   return (
     <div
       className={cn(
-        'border border-l-4 bg-white',
-        detailed ? 'rounded-lg' : 'rounded-md',
-        node.isRegistered === false ? 'border-[#ffd9ae]' : 'border-[#dfdfdf]',
+        "border border-l-4 bg-white",
+        detailed ? "rounded-lg" : "rounded-md",
+        node.isRegistered === false ? "border-[#ffd9ae]" : "border-[#dfdfdf]",
         kindAccentClasses[node.kind],
       )}
     >
       <div
         className={cn(
-          'flex flex-wrap items-center',
-          detailed ? 'gap-2 px-3 py-2' : 'gap-1.5 px-2 py-0.5 text-sm',
+          "flex flex-wrap items-center",
+          detailed ? "gap-2 px-3 py-2" : "gap-1.5 px-2 py-0.5 text-sm",
         )}
       >
         <button
           type="button"
-          onClick={() => setExpanded(!expanded)}
+          onClick={() => {
+            setExpanded(!expanded);
+          }}
           disabled={!hasBody}
           aria-expanded={expanded}
-          aria-label={expanded ? 'Collapse' : 'Expand'}
+          aria-label={expanded ? "Collapse" : "Expand"}
           className="xp-icon-button disabled:invisible"
         >
           <ChevronDown
             size={16}
             className={cn(
-              'xp-icon-muted transition-transform',
-              !expanded && '-rotate-90',
+              "xp-icon-muted transition-transform",
+              !expanded && "-rotate-90",
             )}
           />
         </button>
@@ -163,8 +166,8 @@ export const BuilderNodeBox = ({
       {expanded && hasBody && (
         <div
           className={cn(
-            'border-t border-[#dfdfdf]',
-            detailed ? 'space-y-3 px-3 py-3' : 'space-y-1 p-1.5',
+            "border-t border-[#dfdfdf]",
+            detailed ? "space-y-3 px-3 py-3" : "space-y-1 p-1.5",
           )}
         >
           {detailed && node.configurationId && (
@@ -172,7 +175,7 @@ export const BuilderNodeBox = ({
               title="Template configuration"
               properties={[
                 {
-                  name: 'configurationIdentifier',
+                  name: "configurationIdentifier",
                   value: node.configurationId,
                 },
               ]}
@@ -182,7 +185,7 @@ export const BuilderNodeBox = ({
             <PropertyList
               title="Personalization"
               properties={[
-                { name: 'conditionType', value: node.conditionType },
+                { name: "conditionType", value: node.conditionType },
               ]}
             />
           )}
@@ -196,7 +199,7 @@ export const BuilderNodeBox = ({
             <PropertyList title="Properties" properties={node.properties} />
           )}
           {node.children.length > 0 && (
-            <div className={detailed ? 'space-y-2' : 'space-y-1'}>
+            <div className={detailed ? "space-y-2" : "space-y-1"}>
               {node.children.map((child, childIndex) => (
                 <BuilderNodeBox
                   key={child.instanceId ?? `${child.kind}-${childIndex}`}

@@ -1,5 +1,5 @@
-import React from 'react';
-import { BuilderPropertyDto } from './types';
+import React from "react";
+import type { BuilderPropertyDto } from "./types";
 
 interface PropertyListProps {
   readonly title: string;
@@ -18,7 +18,7 @@ export const PropertyList = ({ title, properties }: PropertyListProps) => (
             {property.name}
           </dt>
           <dd className="m-0 min-w-0" title={property.value}>
-            {property.value === 'null' || property.value === '' ? (
+            {property.value === "null" || property.value === "" ? (
               <span className="xp-muted-dash">—</span>
             ) : (
               <span className="line-clamp-2 break-all font-mono text-xs leading-5 xp-text-default">

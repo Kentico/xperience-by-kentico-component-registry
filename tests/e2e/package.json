@@ -1,7 +1,7 @@
 {
   "name": "component-registry-e2e",
   "version": "1.0.0",
-  "description": "Playwright tests for the Component Registry DancingGoat sample.",
+  "description": "End-to-end tests for the DancingGoat sample and this repository's Xperience extensions.",
   "private": true,
   "scripts": {
     "test": "playwright test",
@@ -11,14 +11,24 @@
     "test:ui": "playwright test --ui",
     "install:browsers": "playwright install chromium",
     "report": "playwright show-report",
-    "typecheck": "tsc --noEmit"
+    "screenshots": "playwright test -c screenshots.config.ts",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint --max-warnings=0",
+    "lint:fix": "eslint --fix",
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
   },
   "engines": {
-    "node": ">=24 <25"
+    "node": ">=26"
   },
   "devDependencies": {
-    "@playwright/test": "1.61.1",
-    "@types/node": "24.10.1",
-    "typescript": "5.9.3"
+    "@eslint/js": "10.0.1",
+    "@playwright/test": "1.65.1",
+    "@types/node": "26.6.6",
+    "eslint": "10.15.0",
+    "eslint-plugin-playwright": "2.12.2",
+    "prettier": "3.10.1",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.73.0"
   }
 }

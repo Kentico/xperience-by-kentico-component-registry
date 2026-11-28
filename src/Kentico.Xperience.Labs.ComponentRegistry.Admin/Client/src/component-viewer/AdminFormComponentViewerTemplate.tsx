@@ -1,12 +1,12 @@
-import React, { useState } from 'react';
-import { usePageCommand } from '@kentico/xperience-admin-base';
+import React, { useState } from "react";
+import { usePageCommand } from "@kentico/xperience-admin-base";
 import {
   Card,
   CardContent,
   CardDescription,
   CardHeader,
   CardTitle,
-} from './ui/card';
+} from "./ui/card";
 import {
   Table,
   TableBody,
@@ -14,18 +14,18 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-} from './ui/table';
-import { Input } from './ui/input';
-import { Callout } from './ui/callout';
-import { Checkbox } from '@kentico/xperience-admin-components';
-import { ChevronDown, Link, Loader } from 'lucide-react';
-import {
+} from "./ui/table";
+import { Input } from "./ui/input";
+import { Callout } from "./ui/callout";
+import { Checkbox } from "@kentico/xperience-admin-components";
+import { ChevronDown, Link, Loader } from "lucide-react";
+import type {
   AdminFormComponentClassUsageDto,
   AdminFormComponentDto,
   AdminFormComponentFieldUsageDto,
   AdminFormComponentUsageDetailDto,
-  UsageStats,
-} from './ComponentDetails';
+} from "./ComponentDetails";
+import { UsageStats } from "./ComponentDetails";
 
 interface AdminFormComponentViewerClientProperties {
   components: AdminFormComponentDto[];
@@ -34,20 +34,20 @@ interface AdminFormComponentViewerClientProperties {
 
 const formatDate = (value: string) => new Date(value).toLocaleString();
 
-type ClassKind = 'content' | 'schema' | 'object';
+type ClassKind = "content" | "schema" | "object";
 
 const classKinds: { kind: ClassKind; label: string }[] = [
-  { kind: 'content', label: 'Content type' },
-  { kind: 'schema', label: 'Reusable field schema' },
-  { kind: 'object', label: 'Object type' },
+  { kind: "content", label: "Content type" },
+  { kind: "schema", label: "Reusable field schema" },
+  { kind: "object", label: "Object type" },
 ];
 
 const getClassKind = (usedClass: AdminFormComponentClassUsageDto): ClassKind =>
   usedClass.reusableFieldSchemaIdentifier
-    ? 'schema'
-    : usedClass.classType === 'Content'
-      ? 'content'
-      : 'object';
+    ? "schema"
+    : usedClass.classType === "Content"
+      ? "content"
+      : "object";
 
 const FieldUsageList: React.FC<{
   fields: AdminFormComponentFieldUsageDto[];
@@ -63,7 +63,7 @@ const FieldUsageList: React.FC<{
             {field.fieldName}
             {field.fieldCaption && (
               <span className="xp-text-muted font-sans">
-                {' '}
+                {" "}
                 — {field.fieldCaption}
               </span>
             )}
@@ -78,7 +78,7 @@ const AdminFormComponentTableRow: React.FC<{
   canViewUsages: boolean;
 }> = ({ component, canViewUsages }) => {
   const [expanded, setExpanded] = useState(false);
-  const [classFilter, setClassFilter] = useState('');
+  const [classFilter, setClassFilter] = useState("");
   const [selectedKinds, setSelectedKinds] = useState<ClassKind[]>([]);
   const [usageData, setUsageData] =
     useState<AdminFormComponentUsageDetailDto | null>(null);
@@ -87,7 +87,7 @@ const AdminFormComponentTableRow: React.FC<{
   const { execute: getComponentUsage } = usePageCommand<
     AdminFormComponentUsageDetailDto,
     { componentIdentifier: string }
-  >('GetAdminFormComponentUsage', {
+  >("GetAdminFormComponentUsage", {
     after: (response) => {
       if (response) setUsageData(response);
       setIsLoading(false);
@@ -118,31 +118,32 @@ const AdminFormComponentTableRow: React.FC<{
         c.className.toLowerCase().includes(normalizedClassFilter)),
   );
 
-  const toggleKind = (kind: ClassKind) =>
+  const toggleKind = (kind: ClassKind) => {
     setSelectedKinds((current) =>
       current.includes(kind)
         ? current.filter((k) => k !== kind)
         : [...current, kind],
     );
+  };
 
   return (
     <>
       <TableRow>
         <TableCell className="w-10">
           <button
-            onClick={handleExpandClick}
+            onClick={() => void handleExpandClick()}
             disabled={isLoading || !canViewUsages}
             aria-label={
               !canViewUsages
-                ? 'Permission required to view component usages'
+                ? "Permission required to view component usages"
                 : expanded
-                  ? 'Collapse component usage'
-                  : 'Expand component usage'
+                  ? "Collapse component usage"
+                  : "Expand component usage"
             }
             aria-expanded={expanded}
             title={
               !canViewUsages
-                ? 'Permission required to view component usages'
+                ? "Permission required to view component usages"
                 : undefined
             }
             className="xp-icon-button disabled:opacity-50 disabled:cursor-not-allowed"
@@ -153,7 +154,7 @@ const AdminFormComponentTableRow: React.FC<{
               <ChevronDown
                 size={16}
                 className={`xp-icon-muted transition-transform ${
-                  expanded ? '-rotate-180' : ''
+                  expanded ? "-rotate-180" : ""
                 }`}
               />
             )}
@@ -196,11 +197,11 @@ const AdminFormComponentTableRow: React.FC<{
                       <UsageStats
                         stats={[
                           {
-                            label: 'Total Types',
+                            label: "Total Types",
                             value: usageData.totalClassesUsing,
                           },
                           {
-                            label: 'Total Fields',
+                            label: "Total Fields",
                             value: usageData.totalFieldsUsing,
                           },
                         ]}
@@ -211,7 +212,9 @@ const AdminFormComponentTableRow: React.FC<{
                         <Input
                           placeholder="Filter by name or code name..."
                           value={classFilter}
-                          onChange={(e) => setClassFilter(e.target.value)}
+                          onChange={(e) => {
+                            setClassFilter(e.target.value);
+                          }}
                         />
                         <div
                           className="flex flex-col gap-1"
@@ -227,7 +230,9 @@ const AdminFormComponentTableRow: React.FC<{
                                 key={kind}
                                 label={`${label} (${count})`}
                                 checked={selectedKinds.includes(kind)}
-                                onChange={() => toggleKind(kind)}
+                                onChange={() => {
+                                  toggleKind(kind);
+                                }}
                               />
                             );
                           })}
@@ -255,7 +260,7 @@ const AdminFormComponentTableRow: React.FC<{
                             )}
                             {filteredClasses.map((usedClass) => (
                               <div
-                                key={`${usedClass.classId}-${usedClass.reusableFieldSchemaIdentifier ?? ''}`}
+                                key={`${usedClass.classId}-${usedClass.reusableFieldSchemaIdentifier ?? ""}`}
                                 className="p-3 bg-[#fbfbfb] rounded border border-[#dfdfdf] text-xs"
                               >
                                 <div className="flex items-start justify-between gap-2">
@@ -266,14 +271,14 @@ const AdminFormComponentTableRow: React.FC<{
                                     <div className="font-mono xp-text-muted text-xs">
                                       {usedClass.className}
                                       {usedClass.reusableFieldSchemaIdentifier
-                                        ? ' (Reusable field schema)'
+                                        ? " (Reusable field schema)"
                                         : usedClass.classType
                                           ? ` (${usedClass.classType})`
-                                          : ''}
+                                          : ""}
                                     </div>
                                     {usedClass.classLastModified && (
                                       <div className="xp-text-muted text-xs mt-1">
-                                        Class updated:{' '}
+                                        Class updated:{" "}
                                         {formatDate(
                                           usedClass.classLastModified,
                                         )}
@@ -285,13 +290,13 @@ const AdminFormComponentTableRow: React.FC<{
                                       href={usedClass.adminPath}
                                       title={
                                         usedClass.reusableFieldSchemaIdentifier
-                                          ? 'Open reusable field schema fields'
-                                          : 'Open content type fields'
+                                          ? "Open reusable field schema fields"
+                                          : "Open content type fields"
                                       }
                                       aria-label={
                                         usedClass.reusableFieldSchemaIdentifier
-                                          ? 'Open reusable field schema fields'
-                                          : 'Open content type fields'
+                                          ? "Open reusable field schema fields"
+                                          : "Open content type fields"
                                       }
                                       className="text-[#3d5dff] hover:text-[#003ddc] flex-shrink-0 mr-2"
                                     >
@@ -307,7 +312,7 @@ const AdminFormComponentTableRow: React.FC<{
                                   >
                                     <div className="flex items-center gap-2 xp-text-default">
                                       <span>
-                                        UI form: {uiForm.formDisplayName}{' '}
+                                        UI form: {uiForm.formDisplayName}{" "}
                                         <span className="font-mono xp-text-muted">
                                           ({uiForm.formName})
                                         </span>
@@ -354,7 +359,7 @@ const AdminFormComponentTableRow: React.FC<{
 export const AdminFormComponentViewerTemplate = (
   props: AdminFormComponentViewerClientProperties,
 ) => {
-  const [filter, setFilter] = useState('');
+  const [filter, setFilter] = useState("");
 
   const normalizedFilter = filter.trim().toLowerCase();
   const filteredComponents = props.components.filter((component) =>
@@ -380,7 +385,9 @@ export const AdminFormComponentViewerTemplate = (
                     type="text"
                     placeholder="Filter by identifier..."
                     value={filter}
-                    onChange={(e) => setFilter(e.target.value)}
+                    onChange={(e) => {
+                      setFilter(e.target.value);
+                    }}
                   />
                 </div>
                 {filteredComponents.length > 0 ? (

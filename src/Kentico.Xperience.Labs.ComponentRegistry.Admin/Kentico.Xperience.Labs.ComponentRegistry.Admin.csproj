@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <AdminOrgName>kentico</AdminOrgName>
-    <Product>Xperience Component Registry Administration module</Product>
+    <Product>Xperience by Kentico Labs: Component Registry administration</Product>
     <Title>$(Product)</Title>
     <Description>Adds Administration Module for Xperience Component Registry Module.</Description>
   </PropertyGroup>
@@ -41,7 +41,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <PackageReference Include="kentico.xperience.admin" />
+    <PackageReference Include="Kentico.Xperience.Admin" />
   </ItemGroup>
 
   <ItemGroup>

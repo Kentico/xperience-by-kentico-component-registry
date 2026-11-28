@@ -1,18 +1,22 @@
 import { expect, type Locator, type Page } from "@playwright/test";
 import { adminBaseUrl, adminPassword, adminUsername } from "../shared/config";
 
-// Xperience owns the sign-in markup; keep version-sensitive selectors here.
+// The Xperience sign-in form is not owned by this repository and its markup can
+// change between releases, so each field matches a short list of candidate
+// selectors, most specific first.
 const usernameSelectors = [
   'input[name="username"]',
   'input[name="userName"]',
   'input[type="email"]',
   '[data-testid="username"] input',
 ];
+
 const passwordSelectors = [
   'input[name="password"]',
   'input[type="password"]',
   '[data-testid="password"] input',
 ];
+
 const submitSelectors = [
   'button[type="submit"]',
   'button:has-text("Sign in")',
@@ -20,28 +24,74 @@ const submitSelectors = [
   '[data-testid="signInButton"]',
 ];
 
+// Built-in applications present in every instance; visible only when signed in.
+export const adminShellSelectors = [
+  'a[aria-label="System"]',
+  'a[aria-label="Content hub"]',
+  'a[aria-label="Settings"]',
+];
+
 export async function signInToAdmin(page: Page): Promise<void> {
-  if (!adminPassword) {
-    throw new Error("Set XPERIENCE_ADMIN_PASSWORD to the local test administrator password.");
+  await page.goto(adminBaseUrl);
+
+  if (await isVisibleWithin(page, adminShellSelectors, 2_000)) {
+    return;
   }
 
-  await page.goto(adminBaseUrl);
-  await (await waitForAnyVisible(page, usernameSelectors)).fill(adminUsername);
-  await (await waitForAnyVisible(page, passwordSelectors)).fill(adminPassword);
-  await (await waitForAnyVisible(page, submitSelectors)).click();
-  await expect(page.locator('a[aria-label="System"]')).toBeVisible({ timeout: 60_000 });
+  const usernameInput = await waitForAnyVisible(
+    page,
+    usernameSelectors,
+    30_000,
+  );
+  const passwordInput = await waitForAnyVisible(
+    page,
+    passwordSelectors,
+    30_000,
+  );
+
+  await usernameInput.fill(adminUsername);
+  await passwordInput.fill(adminPassword);
+  await (await waitForAnyVisible(page, submitSelectors, 5_000)).click();
+
+  await expect
+    .poll(
+      async () => {
+        if (await isVisibleWithin(page, adminShellSelectors, 1_000)) {
+          return "ready";
+        }
+        return new URL(page.url()).pathname.toLowerCase().includes("sign")
+          ? "sign-in"
+          : "loading";
+      },
+      { timeout: 60_000, message: "Admin shell did not render after sign-in." },
+    )
+    .toBe("ready");
 }
 
-async function waitForAnyVisible(page: Page, selectors: string[]): Promise<Locator> {
-  const startedAt = Date.now();
-  while (Date.now() - startedAt < 30_000) {
-    for (const selector of selectors) {
-      const locator = page.locator(selector).first();
-      if (await locator.isVisible()) {
-        return locator;
-      }
-    }
-    await page.waitForTimeout(150);
+async function isVisibleWithin(
+  page: Page,
+  selectors: string[],
+  timeoutMs: number,
+): Promise<boolean> {
+  try {
+    await waitForAnyVisible(page, selectors, timeoutMs);
+    return true;
+  } catch {
+    return false;
   }
-  throw new Error(`No visible sign-in element for [${selectors.join(", ")}].`);
+}
+
+async function waitForAnyVisible(
+  page: Page,
+  selectors: string[],
+  timeoutMs: number,
+): Promise<Locator> {
+  const locator = selectors
+    .map((selector) => page.locator(selector))
+    .reduce((any, next) => any.or(next))
+    .filter({ visible: true })
+    .first();
+
+  await locator.waitFor({ state: "visible", timeout: timeoutMs });
+  return locator;
 }

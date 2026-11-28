@@ -3,5 +3,6 @@ playwright-report/
 test-results/
 blob-report/
 playwright/.cache/
-# Contains live administrator cookies.
+
+# Admin sign-in storage state (live auth cookies); regenerated on every run
 playwright/.auth/

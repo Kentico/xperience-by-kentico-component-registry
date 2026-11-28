@@ -123,6 +123,7 @@ export interface FormClassUsageDto {
 
 export interface FormBuilderFormUsageDto {
   formID: number;
+  formWorkspaceID: number;
   formName: string;
   formDisplayName: string;
   formBuilderLayout: string;

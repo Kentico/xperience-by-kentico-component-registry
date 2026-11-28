@@ -1,5 +1,5 @@
-import React from 'react';
-import { UsageStats } from './UsageStats';
+import React from "react";
+import { UsageStats } from "./UsageStats";
 
 interface UsageStatisticsProps {
   totalPages: number;
@@ -10,13 +10,13 @@ interface UsageStatisticsProps {
 export const UsageStatistics: React.FC<UsageStatisticsProps> = ({
   totalPages,
   totalVariants,
-  label = 'Pages Using Component',
+  label = "Pages Using Component",
 }) => {
   return (
     <UsageStats
       stats={[
         { label, value: totalPages },
-        { label: 'Language Variants', value: totalVariants },
+        { label: "Language Variants", value: totalVariants },
       ]}
     />
   );
