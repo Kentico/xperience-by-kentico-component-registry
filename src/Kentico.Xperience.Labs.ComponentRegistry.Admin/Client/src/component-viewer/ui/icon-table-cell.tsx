@@ -1,4 +1,3 @@
-import React from "react";
 import { ComponentIcon } from "./component-icon";
 import { TableCell, TableHead } from "./table";
 

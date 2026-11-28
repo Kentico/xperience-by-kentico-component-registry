@@ -1,4 +1,5 @@
-import React, { useState } from "react";
+import type React from "react";
+import { useState } from "react";
 import { ChevronDown } from "lucide-react";
 import { LanguageVariantList } from "./LanguageVariantList";
 import type { PageUsageDto } from "./types";
