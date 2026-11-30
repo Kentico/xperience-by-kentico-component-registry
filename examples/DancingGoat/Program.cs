@@ -74,7 +74,8 @@ builder.Services.AddLocalization()
 builder.Services.AddDancingGoatServices();
 builder.Services.AddComponentRegistry();
 
-if (builder.Environment.IsDevelopment())
+// Component Registry MCP: local development and the CI e2e job only
+if (builder.Environment.IsDevelopment() || builder.Environment.IsEnvironment("CI"))
 {
     builder.Services
         .AddComponentRegistryMcpServices()
@@ -118,7 +119,7 @@ app.UseStatusCodePagesWithReExecute("/error/{0}");
 
 app.Kentico().MapRoutes();
 
-if (app.Environment.IsDevelopment())
+if (app.Environment.IsDevelopment() || app.Environment.IsEnvironment("CI"))
 {
     app.MapMcp("/mcp");
 }

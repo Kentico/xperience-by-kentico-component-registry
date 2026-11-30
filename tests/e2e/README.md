@@ -7,7 +7,7 @@ Playwright (TypeScript) tests against a running DancingGoat site: the live site 
 | Project | Files | Purpose |
 | --- | --- | --- |
 | `live-site` | `live-site/*.spec.ts` | public site behavior (widgets, sections, pages) |
-| `mcp` | `mcp/*.spec.ts` | Component Registry MCP server at `/mcp` over Streamable HTTP; skipped where DancingGoat does not map it (outside Development, e.g. CI) |
+| `mcp` | `mcp/*.spec.ts` | Component Registry MCP server at `/mcp` over Streamable HTTP; skipped locally where DancingGoat does not map it (outside Development and CI); fails in CI if missing |
 | `admin-setup` | `admin/auth.setup.ts` | signs in once and saves the session to `playwright/.auth/` |
 | `admin-tests` | `admin/*.spec.ts` | administration behavior, starting signed in |
 

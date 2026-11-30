@@ -30,7 +30,7 @@ export class McpClient {
 
   constructor(private readonly request: APIRequestContext) {}
 
-  // DancingGoat maps /mcp only in the Development environment (not in CI).
+  // DancingGoat maps /mcp only in the Development and CI environments.
   async isMapped(): Promise<boolean> {
     const response = await this.request.post(mcpPath, {
       headers: this.headers(),

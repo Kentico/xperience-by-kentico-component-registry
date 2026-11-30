@@ -1,7 +1,7 @@
 import { test as base, expect } from "@playwright/test";
 import { McpClient, toolPayload } from "./mcpClient";
 
-// The Component Registry MCP server that DancingGoat hosts at /mcp (Development only),
+// The Component Registry MCP server that DancingGoat hosts at /mcp (Development and CI environments only),
 // called over MCP Streamable HTTP. Identifiers come from DancingGoat code:
 // Components/ComponentIdentifiers.cs and Components/Widgets/*ViewComponent.cs.
 
@@ -31,9 +31,10 @@ interface Usage {
 const test = base.extend<{ mcp: McpClient }>({
   mcp: async ({ request }, use, testInfo) => {
     const client = new McpClient(request);
+    // CI maps /mcp, so a missing endpoint there is a failure, not a skip
     testInfo.skip(
-      !(await client.isMapped()),
-      "/mcp is not mapped: DancingGoat maps it only in Development",
+      !process.env.CI && !(await client.isMapped()),
+      "/mcp is not mapped: DancingGoat maps it only in Development and CI",
     );
     await use(client);
     await client.close();
