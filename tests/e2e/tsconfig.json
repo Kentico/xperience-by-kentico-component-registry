@@ -17,6 +17,7 @@
     "screenshots.config.ts",
     "admin/**/*.ts",
     "live-site/**/*.ts",
+    "mcp/**/*.ts",
     "screenshots/**/*.ts",
     "shared/**/*.ts"
   ],

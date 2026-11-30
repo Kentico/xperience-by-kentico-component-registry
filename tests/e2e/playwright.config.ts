@@ -31,6 +31,11 @@ export default defineConfig({
       testMatch: /[\\/]live-site[\\/].*\.spec\.ts/,
     },
     {
+      // API-only: JSON-RPC over the request fixture, no browser pages
+      name: "mcp",
+      testMatch: /[\\/]mcp[\\/].*\.spec\.ts/,
+    },
+    {
       name: "admin-setup",
       use: { ...devices["Desktop Chrome"] },
       testMatch: /[\\/]admin[\\/]auth\.setup\.ts/,
