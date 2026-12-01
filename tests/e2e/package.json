@@ -7,6 +7,7 @@
     "test": "playwright test",
     "test:live-site": "playwright test --project=live-site",
     "test:admin": "playwright test --project=admin-tests",
+    "test:mcp": "playwright test --project=mcp",
     "test:headed": "playwright test --headed",
     "test:ui": "playwright test --ui",
     "install:browsers": "playwright install chromium",
