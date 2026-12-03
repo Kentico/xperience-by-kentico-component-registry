@@ -28,6 +28,15 @@ interface Usage {
   pages: { webPageItemId: number; pageName: string }[];
 }
 
+// Built-in Admin UI form component
+const adminCheckbox = "Kentico.Administration.Checkbox";
+
+interface AdminFormUsage {
+  componentIdentifier: string;
+  totalClassesUsing: number;
+  classes: { className: string; uiForms: unknown[] }[];
+}
+
 const test = base.extend<{ mcp: McpClient }>({
   mcp: async ({ request }, use, testInfo) => {
     const client = new McpClient(request);
@@ -128,6 +137,44 @@ test.describe("component registry MCP server", () => {
     const usage = toolPayload(response.result) as Usage;
     expect(usage.totalPagesUsing).toBe(0);
     expect(usage.pages).toEqual([]);
+  });
+
+  // Issue #24: usage runs two queries, class definitions then UI forms; the second failed
+  test("get usage for an admin form component includes UI form fields", async ({
+    mcp,
+  }) => {
+    await mcp.initialize();
+
+    const response = await mcp.callTool("component_registry_get_usage", {
+      builder: "admin-form",
+      componentType: "component",
+      componentIdentifier: adminCheckbox,
+    });
+
+    expect(response.error).toBeUndefined();
+    expect(response.result?.isError).toBeFalsy();
+    const usage = toolPayload(response.result) as AdminFormUsage;
+    expect(usage.componentIdentifier).toBe(adminCheckbox);
+    // System object editing UIs (CMS_AlternativeForm) use the checkbox
+    expect(usage.classes.some((c) => c.uiForms.length > 0)).toBe(true);
+  });
+
+  test("get usage for an unused admin form component returns no classes", async ({
+    mcp,
+  }) => {
+    await mcp.initialize();
+
+    const response = await mcp.callTool("component_registry_get_usage", {
+      builder: "admin-form",
+      componentType: "component",
+      componentIdentifier: "E2E.Unknown.FormComponent",
+    });
+
+    expect(response.error).toBeUndefined();
+    expect(response.result?.isError).toBeFalsy();
+    const usage = toolPayload(response.result) as AdminFormUsage;
+    expect(usage.totalClassesUsing).toBe(0);
+    expect(usage.classes).toEqual([]);
   });
 
   test("an unknown builder returns a tool error", async ({ mcp }) => {
