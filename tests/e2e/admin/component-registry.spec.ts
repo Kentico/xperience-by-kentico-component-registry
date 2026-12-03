@@ -1,4 +1,4 @@
-import { test } from "@playwright/test";
+import { expect, test } from "@playwright/test";
 import {
   ComponentRegistryPage,
   registryViews,
@@ -27,5 +27,19 @@ test.describe("component registry", () => {
     await registry.openFirstFormUsage();
 
     await registry.expectFormsApplication();
+  });
+
+  // Issue #24: expanding an Admin UI form component's usage returned 500
+  test("shows an Admin UI form component's usage", async ({ page }) => {
+    const registry = new ComponentRegistryPage(page);
+
+    await registry.goto("adminFormComponents");
+    await registry.expectView("adminFormComponents");
+    const usageResponse = registry.waitForPageCommand(
+      "GetAdminFormComponentUsage",
+    );
+    await registry.openUsage("Kentico.Administration.Checkbox");
+
+    expect((await usageResponse).status()).toBe(200);
   });
 });

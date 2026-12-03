@@ -1,4 +1,4 @@
-import { expect, type Page } from "@playwright/test";
+import { expect, type Page, type Response } from "@playwright/test";
 import { adminBaseUrl } from "../shared/config";
 
 // The Component Registry admin application registered by
@@ -60,6 +60,16 @@ export class ComponentRegistryPage {
       .filter({ hasText: identifier })
       .first();
     await row.getByRole("button").first().click();
+  }
+
+  // Resolves with the response of the next admin page command with this name
+  waitForPageCommand(commandName: string): Promise<Response> {
+    return this.page.waitForResponse(
+      (response) =>
+        response.request().method() === "POST" &&
+        (response.request().postData() ?? "").includes(commandName),
+      { timeout: 30_000 },
+    );
   }
 
   // Form Builder usage lists each form with a link to it in the Forms application

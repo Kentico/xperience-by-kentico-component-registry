@@ -82,12 +82,13 @@ public partial class ComponentUsageService
             return entry;
         }
 
-        using var connection = ConnectionHelper.GetConnection();
-
         // SQL pre-filter only; the parser still performs the exact match
         QueryDataParameters CreateParameters() => new() { { "@controlName", componentIdentifier } };
 
-        var classReader = await connection.ExecuteReaderAsync(
+        // One connection per query: disposing a reader disposes the native connection it opened,
+        // so a second query on the same connection would reopen a disposed connection.
+        using var classConnection = ConnectionHelper.GetConnection();
+        var classReader = await classConnection.ExecuteReaderAsync(
             new QueryParameters(ADMIN_FORM_COMPONENT_CLASS_QUERY, CreateParameters(), QueryTypeEnum.SQLQuery), CommandBehavior.Default, default);
         if (classReader is not null)
         {
@@ -127,7 +128,8 @@ public partial class ComponentUsageService
             }
         }
 
-        var uiFormReader = await connection.ExecuteReaderAsync(
+        using var uiFormConnection = ConnectionHelper.GetConnection();
+        var uiFormReader = await uiFormConnection.ExecuteReaderAsync(
             new QueryParameters(ADMIN_FORM_COMPONENT_UI_FORM_QUERY, CreateParameters(), QueryTypeEnum.SQLQuery), CommandBehavior.Default, default);
         if (uiFormReader is not null)
         {
