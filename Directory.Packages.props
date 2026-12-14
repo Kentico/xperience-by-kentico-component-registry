@@ -9,8 +9,8 @@
   <!-- Minimum Xperience version the libraries in src/ support. examples/Directory.Packages.props
        overrides these for DancingGoat and adds its other Xperience packages. -->
   <ItemGroup Label="Xperience">
-    <PackageVersion Include="Kentico.Xperience.Admin" Version="31.11.0" />
-    <PackageVersion Include="Kentico.Xperience.WebApp" Version="31.11.0" />
+    <PackageVersion Include="Kentico.Xperience.Admin" Version="32.0.1" />
+    <PackageVersion Include="Kentico.Xperience.WebApp" Version="32.0.1" />
   </ItemGroup>
   <ItemGroup Label="MCP">
     <PackageVersion Include="ModelContextProtocol" Version="2.4.1" />
@@ -30,8 +30,6 @@
     <PackageVersion Include="NUnit" Version="5.0.0" />
     <PackageVersion Include="NUnit.Analyzers" Version="4.15.0" />
     <PackageVersion Include="NUnit3TestAdapter" Version="6.4.0" />
-  </ItemGroup>
-  <ItemGroup Label="Transitive security pins">
   </ItemGroup>
   <ItemGroup Label="Analyzers">
     <PackageVersion Include="SonarAnalyzer.CSharp" Version="10.38.0.16364" />

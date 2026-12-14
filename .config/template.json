@@ -1,7 +1,7 @@
 {
   "template": "Kentico/repo-template-xperience",
-  "version": "v1.2.0",
-  "commit": "a98c1edd4e4fb4b5ec3704c15dbb3a26d1484cfc",
+  "version": "v2.1.0",
+  "commit": "fd42b861024077cce1fd65327cbe59a99ea6e9dc",
   "setup": {
     "family": "Labs",
     "name": "ComponentRegistry",
@@ -37,6 +37,11 @@
       "release": "v1.2.0",
       "change": ".mcp.json drops the chrome-devtools MCP server",
       "reason": "Kept, with the DancingGoat Component Registry MCP server, for visual validation of Page Builder pages"
+    },
+    {
+      "release": "v1.2.2",
+      "change": "README.md badges split onto separate lines",
+      "reason": "README keeps its own header layout (badges, package table, migration note)"
     }
   ]
 }

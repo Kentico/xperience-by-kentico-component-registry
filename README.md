@@ -43,7 +43,8 @@ Interested in how and why this library was created? Read the blog post [Dream an
 
 | Xperience Version | Library Version | Package ID                                  |
 | ----------------- | --------------- | ------------------------------------------- |
-| >= 31.11.0        | >= 4.0.0        | `Kentico.Xperience.Labs.ComponentRegistry*` |
+| >= 32.0.1         | >= 5.0.0        | `Kentico.Xperience.Labs.ComponentRegistry*` |
+| 31.11.0 - 31.x    | 4.0.x           | `Kentico.Xperience.Labs.ComponentRegistry*` |
 | 31.9.2 - 31.10.x  | 3.0.0           | `Kentico.Xperience.Labs.ComponentRegistry*` |
 | >= 31.9.2         | 2.0.0 (final)   | `Kentico.Xperience.ComponentRegistry*`      |
 | >= 31.2.1         | 1.0.0 - 1.0.1   | `Kentico.Xperience.ComponentRegistry*`      |
