@@ -15,6 +15,9 @@ updates:
       semver-major-days: 7
     ignore:
       - dependency-name: "Kentico.Xperience.*"
+      # 2.5.0+ needs Microsoft.Extensions.* 11.x; stay on 2.4.x until the libraries move to .NET 11 with Xperience
+      - dependency-name: "ModelContextProtocol*"
+        versions: [">=2.5.0"]
     groups:
       # Bumps together; keep sdk.version in aspire.config.json in step
       aspire:
