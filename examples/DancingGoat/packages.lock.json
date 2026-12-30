@@ -1129,13 +1129,13 @@
         "type": "Project",
         "dependencies": {
           "Kentico.Xperience.Admin": "[32.0.1, )",
-          "Kentico.Xperience.Labs.ComponentRegistry": "[4.0.1-prerelease-1, )"
+          "Kentico.Xperience.Labs.ComponentRegistry": "[5.0.0, )"
         }
       },
       "kentico.xperience.labs.componentregistry.mcp": {
         "type": "Project",
         "dependencies": {
-          "Kentico.Xperience.Labs.ComponentRegistry": "[4.0.1-prerelease-1, )",
+          "Kentico.Xperience.Labs.ComponentRegistry": "[5.0.0, )",
           "ModelContextProtocol": "[2.4.1, )",
           "ModelContextProtocol.AspNetCore": "[2.4.1, )"
         }
